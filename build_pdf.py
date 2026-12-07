@@ -54,15 +54,17 @@ FIGURE_CAPTIONS = {
     ),
     "figures/fig2_erbb3_geo_cellgemma.png": (
         "Figure 2. Seven-Cohort Human NCBI GEO Bulk RNA-Seq Atlas and Verbatim CellGemma Empirical Calibration. (A) Uniformly reanalyzed "
-        "empirical log₂ fold-change heatmap (zero-centered diverging scale; † genome-wide BH-FDR <em>q</em> &lt; 0.05) confirming "
-        "compensatory <em>ERBB3</em> transcriptional rebound under lapatinib (GSE304195 +0.83; GSE155341 +0.73), osimertinib (+1.40) "
-        "and erlotinib (+1.37 vs. 0 h DMSO, GSE323366), and alpelisib (+0.69, GSE207514), contrasted with shERBB3 silencing "
-        "(GSE189461 −2.95), non-significant HER3-DXd Day 7 <em>CDKN1A</em> trend in 10 paired PDXs (GSE307574 +0.63, <em>p</em> = 0.115), "
-        "and pooled clinical biopsy cellularity decline (GSE161743 <em>EPCAM</em> −1.76). (B) Verbatim CellGemma artifact audit across "
-        "five 512-token runs showing 58% and 52% top-50 upregulated ribosomal/OXPHOS/translation-factor prefix rates in <em>ERBB3</em> KO "
-        "and lapatinib and two internal sign conflicts (<em>BCL2L1</em>, <em>THBS1</em>) in seribantumab. (C) Ribo/prompt-stripped "
-        "sign concordance (|log₂FC| ≥ 0.5; † BH-FDR <em>q</em> &lt; 0.05), highlighting anti-concordance of matched lapatinib "
-        "versus GSE304195 (21.6%, OR = 0.067, <em>q</em> = 1.88 × 10⁻¹², red box)."
+        "empirical log₂ fold-change heatmap (zero-centered diverging scale; † genome-wide BH-FDR <em>q</em> &lt; 0.05) summarizing "
+        "positive aggregate <em>ERBB3</em> RNA shifts across four kinase-inhibitor studies (lapatinib GSE304195 +0.83 and GSE155341 +0.73 "
+        "[one negative DTP line]; osimertinib +1.40 and erlotinib +1.37 vs. 0 h DMSO, GSE323366; alpelisib +0.69, GSE207514; 3/6 "
+        "contrasts global-FDR significant), contrasted with shERBB3 silencing (GSE189461 −2.95), non-significant HER3-DXd Day 7 "
+        "<em>CDKN1A</em> trend in 10 paired PDXs (GSE307574 +0.63, <em>p</em> = 0.115), and pooled clinical biopsy <em>ERBB3</em> "
+        "co-variation with epithelial marker <em>EPCAM</em> (−1.76; compatible with tumor-composition differences, GSE161743). "
+        "(B) Verbatim CellGemma artifact audit across five 512-token runs showing 58% and 52% top-50 upregulated "
+        "ribosomal/OXPHOS/translation-factor prefix rates in <em>ERBB3</em> KO and lapatinib and two internal sign conflicts "
+        "(<em>BCL2L1</em>, <em>THBS1</em>) in seribantumab. (C) Ribo/prompt-stripped sign concordance (|log₂FC| ≥ 0.5; † BH-FDR "
+        "<em>q</em> &lt; 0.05), highlighting anti-concordance of matched lapatinib versus GSE304195 (21.6%, OR = 0.067, "
+        "<em>q</em> = 1.88 × 10⁻¹², red box)."
     ),
     "figures/fig3_erbb3_faers_pharmacovigilance.png": (
         "Figure 3. Twenty-Seven-Quarter Observational FDA FAERS Pharmacovigilance (2020Q1–2026Q3, N = 9,779,939 Surviving Cases After "
@@ -301,9 +303,9 @@ p.table-footnote { font-size: 6.60pt; line-height: 1.22; color: #334155; text-al
 hr { border: none; border-top: 0.75pt solid #e2e8f0; margin: 5.2pt 0; }
 ul, ol { margin: 1.8pt 0 4.2pt 0; padding-left: 13.5pt; }
 li { margin-bottom: 1.9pt; text-align: justify; hyphens: none; }
-ul.data-list li { text-align: left; hyphens: none; font-size: 7.35pt; line-height: 1.25; margin-bottom: 1.5pt; }
-ol.refs-list { font-size: 5.75pt; line-height: 1.11; margin-top: 1.2pt; column-count: 2; column-gap: 15pt; }
-ol.refs-list li { margin-bottom: 0.45pt; text-align: left; hyphens: none; break-inside: avoid; }
+ul.data-list li { text-align: left; hyphens: none; font-size: 7.30pt; line-height: 1.20; margin-bottom: 0.7pt; }
+ol.refs-list { font-size: 5.65pt; line-height: 1.07; margin-top: 0.8pt; column-count: 2; column-gap: 15pt; }
+ol.refs-list li { margin-bottom: 0.25pt; text-align: left; hyphens: none; break-inside: avoid; }
 code {
   font-family: "SFMono-Regular", Menlo, Consolas, monospace;
   font-size: 6.75pt;
