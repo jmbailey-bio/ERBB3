@@ -48,6 +48,7 @@ BASE_DIR = Path(__file__).resolve().parent
 CACHE_DIR = BASE_DIR / ".cache" / "depmap"
 CACHE_DIR.mkdir(parents=True, exist_ok=True)
 OT_CACHE = BASE_DIR / ".cache" / "opentargets_erbb3_full.json"
+OT_TRACKED_SNAPSHOT = BASE_DIR / "opentargets_erbb3_26_12_snapshot.json"
 EXPECTED_OT_26_12_SHA256 = "f38ddd90f7477c0817b947960daa4fc01a561ec10c9c86f7becea87f821801a9"
 EXPECTED_OT_26_12_SCREENS = 1464
 EXPECTED_OT_26_12_MODELS = 1361
@@ -123,19 +124,26 @@ def ensure_file(filename: str, url: str) -> Path:
 
 
 def ensure_opentargets_snapshot() -> tuple[Path, str, bool]:
-    """Verify pinned Open Targets 26.12 ERBB3 snapshot checksum, or fetch live via GraphQL with release metadata."""
-    if OT_CACHE.exists() and OT_CACHE.stat().st_size > 1000:
-        digest = hashlib.sha256(OT_CACHE.read_bytes()).hexdigest()
-        if digest == EXPECTED_OT_26_12_SHA256:
-            return OT_CACHE, "26.12 (pinned snapshot)", True
-        if os.environ.get("ALLOW_UNPINNED_OT_CACHE") != "1":
-            raise ValueError(
-                f"Cached Open Targets snapshot SHA-256 mismatch ({digest} != {EXPECTED_OT_26_12_SHA256}). "
-                "Restore the pinned 26.12 snapshot or set ALLOW_UNPINNED_OT_CACHE=1 explicitly."
-            )
-        raw_cached = json.loads(OT_CACHE.read_text(encoding="utf-8"))
-        ver = str(raw_cached.get("data_version") or "cached-unpinned")
-        return OT_CACHE, ver, False
+    """Verify pinned Open Targets 26.12 ERBB3 snapshot checksum (cache or tracked snapshot), or require ALLOW_UNPINNED_OT_CACHE=1 for live GraphQL fallback."""
+    for candidate in (OT_CACHE, OT_TRACKED_SNAPSHOT):
+        if candidate.exists() and candidate.stat().st_size > 1000:
+            digest = hashlib.sha256(candidate.read_bytes()).hexdigest()
+            if digest == EXPECTED_OT_26_12_SHA256:
+                return candidate, "26.12 (pinned snapshot)", True
+            if os.environ.get("ALLOW_UNPINNED_OT_CACHE") != "1":
+                raise ValueError(
+                    f"Open Targets snapshot SHA-256 mismatch at {candidate.name} ({digest} != {EXPECTED_OT_26_12_SHA256}). "
+                    "Restore the pinned 26.12 snapshot or set ALLOW_UNPINNED_OT_CACHE=1 explicitly."
+                )
+            raw_cached = json.loads(candidate.read_text(encoding="utf-8"))
+            ver = str(raw_cached.get("data_version") or "cached-unpinned")
+            return candidate, ver, False
+
+    if os.environ.get("ALLOW_UNPINNED_OT_CACHE") != "1":
+        raise FileNotFoundError(
+            "Missing pinned Open Targets 26.12 snapshot (opentargets_erbb3_26_12_snapshot.json / .cache/opentargets_erbb3_full.json). "
+            "Restore the tracked 26.12 snapshot for exact reproduction or set ALLOW_UNPINNED_OT_CACHE=1 to query live Open Targets GraphQL."
+        )
 
     query = """
     query Erbb3DepMap($id: String!) {

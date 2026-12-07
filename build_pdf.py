@@ -66,16 +66,16 @@ FIGURE_CAPTIONS = {
     ),
     "figures/fig3_erbb3_faers_pharmacovigilance.png": (
         "Figure 3. Twenty-Seven-Quarter Observational FDA FAERS Pharmacovigilance (2020Q1–2026Q3, N = 9,779,939 Surviving Cases After "
-        "Purging 60,429 Deleted Reports) Across HER-Family Oncology Modalities. (A) Purified invasive breast-restricted (N = 163,441) "
+        "Purging 60,429 Deleted Reports) Across HER-Family Oncology Modalities. (A) Purified breast-cancer-restricted (in-situ/stage-0 excluded, N = 163,441) "
         "and lung/NSCLC-restricted (N = 93,370) within-stratum ROR matrix († BH-FDR <em>q</em> &lt; 0.05 and ROR &gt; 1.0) contrasting "
         "trastuzumab deruxtecan ILD/pneumonitis (ROR = 6.69 breast; 4.24 lung), trastuzumab cardiotoxicity (4.87), tucatinib "
         "hepatotoxicity (1.89) and diarrhea (5.41), neratinib diarrhea (13.72), afatinib diarrhea (6.09) and skin/mucosal (4.44), "
         "and osimertinib QTc prolongation (3.18). (B) Strictly disjoint (0-overlap) active-comparator ORs and lung/NSCLC co-reporting "
         "audit (95% CI, plain-number log axis), including T-DXd vs. osimertinib lung ILD (OR = 6.74, <em>q</em> = 2.28 × 10⁻³⁷), "
-        "osimertinib + QTc drug (OR = 6.85, <em>q</em> = 4.95 × 10⁻⁶; 1/13 definite calendar overlap, 2/3 open-interval), statin "
-        "confounding flag (OR = 3.14), levothyroxine null control (OR = 1.42), and CYP3A4i–ILD (OR = 4.88, 0/7 definite overlap, "
+        "osimertinib + QTc drug (OR = 6.85, <em>q</em> = 4.95 × 10⁻⁶; 1/13 definite calendar overlap, 2/3 open-interval), elevated statin "
+        "negative control (OR = 3.14), levothyroxine null control (OR = 1.42), and CYP3A4i–ILD (OR = 4.88, 0/7 definite overlap, "
         "1 definite post, 6 indeterminate). (C) Annual solid-tumor primary-suspect reporting (*2026 = Q1–Q3; zenocutuzumab has 7 global "
-        "PS cases including 2 infusion-related reactions and 1 fatal sepsis post-Dec 2024 launch)."
+        "PS cases including 2 infusion-related reactions and 1 hospitalized case with co-reported sepsis and fatal outcome post-Dec 2024 launch)."
     ),
     "figures/fig4_erbb3_structure_sasa.png": (
         "Figure 4. Nineteen-Structure Dual-Compartment Human ERBB3 3D Structural Atlas (15 X-Ray, 4 Cryo-EM) and Biological-Assembly "
@@ -302,8 +302,8 @@ hr { border: none; border-top: 0.75pt solid #e2e8f0; margin: 5.2pt 0; }
 ul, ol { margin: 1.8pt 0 4.2pt 0; padding-left: 13.5pt; }
 li { margin-bottom: 1.9pt; text-align: justify; hyphens: none; }
 ul.data-list li { text-align: left; hyphens: none; font-size: 7.35pt; line-height: 1.25; margin-bottom: 1.5pt; }
-ol.refs-list { font-size: 5.75pt; line-height: 1.13; margin-top: 1.5pt; column-count: 2; column-gap: 15pt; }
-ol.refs-list li { margin-bottom: 0.7pt; text-align: left; hyphens: none; break-inside: avoid; }
+ol.refs-list { font-size: 5.75pt; line-height: 1.11; margin-top: 1.2pt; column-count: 2; column-gap: 15pt; }
+ol.refs-list li { margin-bottom: 0.45pt; text-align: left; hyphens: none; break-inside: avoid; }
 code {
   font-family: "SFMono-Regular", Menlo, Consolas, monospace;
   font-size: 6.75pt;
