@@ -1,0 +1,26 @@
+{
+  "schema_version": "1.0",
+  "certificate_id": "cert-e6a2af9deef6",
+  "issued_at_utc": "2026-12-07T22:15:06Z",
+  "topic_id": "ERBB3",
+  "project": "cellgemma",
+  "workspace": "2026-12-07-erbb3-translational-pharmacology",
+  "pdf_filename": "ERBB3_Translational_Pharmacology_Preprint.pdf",
+  "pdf_sha256": "c9f8bfb56709b2937f982f600afa9d895b3638a4dc675cbee7d6420cba25274f",
+  "pdf_bytes": 3466181,
+  "preproof_lint_passed": true,
+  "rigor_score": 100,
+  "rigor_grade": "A+",
+  "proof_board": {
+    "proof1_forensics": "codex/gpt-6.2-astra:xhigh",
+    "proof2_visual_pdf": "antigravity/gemini-4-neon:xhigh",
+    "proof3_reviewer2_pi": "antigravity/gemini-4-neon:xhigh",
+    "final_signoff": "codex/gpt-6.2-sol:xhigh",
+    "independent_families": [
+      "antigravity",
+      "codex"
+    ]
+  },
+  "certified": true,
+  "lint_excerpt": "{\n  \"passed\": true,\n  \"workspace\": \"2026-12-07-erbb3-translational-pharmacology\",\n  \"critical_count\": 0,\n  \"warning_count\": 0,\n  \"checks_passed\": [\n    \"py_compile (7 scripts)\",\n    \"no_hardcoded_local_paths\",\n    \"no_leaked_secrets\",\n    \""
+}
