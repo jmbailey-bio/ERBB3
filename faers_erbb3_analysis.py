@@ -188,7 +188,7 @@ BREAST_INCLUDE_RE = re.compile(
 )
 BREAST_EXCLUDE_RE = re.compile(
     r"\b(BENIGN|FIBROADENOMA|MASTITIS|SCREENING|PROPHYLAXIS|BREAST PAIN|CANCER PAIN|"
-    r"PROLIFERATIVE BREAST LESION|PAPILLARY BREAST NEOPLASM|"
+    r"PROLIFERATIVE BREAST LESION|PAPILLARY BREAST NEOPLASM|IN SITU|STAGE 0|"
     r"LUNG|PANCREA|GASTRIC|STOMACH|COLORECTAL|COLON|RECTAL|PROSTATE|OVARIAN|"
     r"LEUKAEMIA|LEUKEMIA|LYMPHOMA|MYELOMA|MELANOMA|RENAL|BLADDER|HEPATOCELLULAR)\b"
 )
@@ -208,7 +208,7 @@ NSCLC_HIST_INCLUDE_RE = re.compile(
 )
 NSCLC_EXCLUDE_RE = re.compile(
     r"(?<!NON-)(?<!NON )\bSMALL CELL LUNG\b|\b(SCLC|MESOTHELIOMA|BENIGN|SCREENING|PROPHYLAXIS|"
-    r"METASTASES TO LUNG|METASTASIS TO LUNG|PULMONARY METASTAS|CANCER PAIN|"
+    r"IN SITU|STAGE 0|METASTASES TO LUNG|METASTASIS TO LUNG|PULMONARY METASTAS|CANCER PAIN|"
     r"BREAST|PANCREA|GASTRIC|STOMACH|COLORECTAL|COLON|PROSTATE|OVARIAN|"
     r"LEUKAEMIA|LEUKEMIA|LYMPHOMA|MYELOMA|MELANOMA|RENAL|BLADDER)\b"
 )
@@ -432,14 +432,17 @@ def classify_ther_definite(
         return "UNKNOWN_OR_INDETERMINATE"
     saw_prior = False
     saw_post = False
+    saw_indeterminate = False
     for ts_lo, ts_hi, te_lo, te_hi in tki_intervals:
         if ts_lo is None and te_lo is None:
+            saw_indeterminate = True
             continue
         # Definite guaranteed active span [t_def_start, t_def_end] (if course active on >=1 day)
         t_s_max = ts_hi if ts_hi is not None else te_hi
         t_e_min = te_lo if te_lo is not None else ts_lo
         for cs_lo, cs_hi, ce_lo, ce_hi in comed_intervals:
             if cs_lo is None and ce_lo is None:
+                saw_indeterminate = True
                 continue
             c_s_max = cs_hi if cs_hi is not None else ce_hi
             c_e_min = ce_lo if ce_lo is not None else cs_lo
@@ -454,6 +457,11 @@ def classify_ther_definite(
             # Guaranteed strictly PRIOR (TKI started strictly after comed definitely ended)
             elif ce_hi is not None and ts_lo is not None and ts_lo > ce_hi:
                 saw_prior = True
+            else:
+                # This course pair cannot exclude overlap across all compatible realizations
+                saw_indeterminate = True
+    if saw_indeterminate:
+        return "UNKNOWN_OR_INDETERMINATE"
     if saw_prior and saw_post:
         return "MIXED_PRIOR_POST"
     if saw_prior:
@@ -522,10 +530,25 @@ def run_ther_unit_tests() -> None:
     # Exact complete-date overlap -> DEFINITE_OVERLAP
     t1s, t1e = parse_faers_date("20231001"), parse_faers_date("20231231")
     assert classify_ther_definite([(t1s[0], t1s[1], t1e[0], t1e[1])], iv_c) == "DEFINITE_OVERLAP"
-    # Mixed prior + post courses -> MIXED_PRIOR_POST (never silently PRIOR)
+    # Mixed prior + post courses (all pairs strictly non-overlapping) -> MIXED_PRIOR_POST
     p1s, p1e = parse_faers_date("20230101"), parse_faers_date("20230201")
     p2s, p2e = parse_faers_date("20230801"), parse_faers_date("20230901")
     assert classify_ther_definite([(tk_s[0], tk_s[1], tk_e[0], tk_e[1])], [(p1s[0], p1s[1], p1e[0], p1e[1]), (p2s[0], p2s[1], p2e[0], p2e[1])]) == "MIXED_PRIOR_POST"
+    # Multi-course soundness counterexample: one open course could overlap while a second is strictly post -> INDETERMINATE
+    f_s, f_e = parse_faers_date("20230110"), parse_faers_date("20230115")
+    c_open = parse_faers_date("20230101")
+    c_post_s, c_post_e = parse_faers_date("20230120"), parse_faers_date("20230125")
+    assert classify_ther_definite(
+        [(f_s[0], f_s[1], f_e[0], f_e[1])],
+        [(c_open[0], c_open[1], None, None), (c_post_s[0], c_post_s[1], c_post_e[0], c_post_e[1])],
+    ) == "UNKNOWN_OR_INDETERMINATE"
+    # Reverse multi-course counterexample: one end-only course could overlap while a second is strictly prior -> INDETERMINATE
+    c_end_only = parse_faers_date("20230125")
+    c_prior_s, c_prior_e = parse_faers_date("20230101"), parse_faers_date("20230105")
+    assert classify_ther_definite(
+        [(f_s[0], f_s[1], f_e[0], f_e[1])],
+        [(None, None, c_end_only[0], c_end_only[1]), (c_prior_s[0], c_prior_s[1], c_prior_e[0], c_prior_e[1])],
+    ) == "UNKNOWN_OR_INDETERMINATE"
 
 
 def calc_2x2_stats(a: int, b: int, c: int, d: int) -> dict[str, Any]:

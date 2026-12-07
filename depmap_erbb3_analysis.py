@@ -32,6 +32,7 @@ from __future__ import annotations
 import hashlib
 import json
 import math
+import os
 import re
 import ssl
 import urllib.request
@@ -127,6 +128,11 @@ def ensure_opentargets_snapshot() -> tuple[Path, str, bool]:
         digest = hashlib.sha256(OT_CACHE.read_bytes()).hexdigest()
         if digest == EXPECTED_OT_26_12_SHA256:
             return OT_CACHE, "26.12 (pinned snapshot)", True
+        if os.environ.get("ALLOW_UNPINNED_OT_CACHE") != "1":
+            raise ValueError(
+                f"Cached Open Targets snapshot SHA-256 mismatch ({digest} != {EXPECTED_OT_26_12_SHA256}). "
+                "Restore the pinned 26.12 snapshot or set ALLOW_UNPINNED_OT_CACHE=1 explicitly."
+            )
         raw_cached = json.loads(OT_CACHE.read_text(encoding="utf-8"))
         ver = str(raw_cached.get("data_version") or "cached-unpinned")
         return OT_CACHE, ver, False

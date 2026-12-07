@@ -47,8 +47,8 @@ FIGURE_CAPTIONS = {
         "of the transmembrane helix (aa 642–664) and 13/13 cut upstream of the pseudokinase domain (aa 707–979; Humagne Exon 17 "
         "cuts at juxtamembrane codon 670). (B) Median <em>ERBB3</em> expression versus genetic essentiality across 1,129 unique "
         "patient donors (collapsing 41 duplicated donors including AU565/SK-BR-3 PT-8CE6ah and OC314/OC316 PT-3doOpy), contrasting "
-        "HER2+ breast (40.0%) and head-and-neck (35.5%, <em>q</em> = 3.15 × 10⁻¹¹) against skin/melanoma (#1 pan-cancer RNA 6.53, "
-        "9.1% essential) and colorectal/bowel cancer (#2 pan-cancer and #1 epithelial RNA 6.11 yet 0.0% essential, 0/61 donors). "
+        "HER2+ breast (40.0%) and head-and-neck (35.5%, <em>q</em> = 3.15 × 10⁻¹¹) against skin/melanoma (#1 whole-lineage RNA 6.53, "
+        "9.1% essential) and colorectal/bowel cancer (#2 whole-lineage RNA 6.11 yet 0.0% essential, 0/61 donors). "
         "(C) PRISM 24Q2 viability reductions (% crossing log₂FC &lt; −1.0 at 2.5 µM across REP.1M [1M] and REP.PRIMARY [PRI]), "
         "highlighting reduced activity of HER2/pan-HER TKIs and ATP-site binder bosutinib in non-HER2 <em>ERBB3</em>-dependent models."
     ),
@@ -66,16 +66,16 @@ FIGURE_CAPTIONS = {
     ),
     "figures/fig3_erbb3_faers_pharmacovigilance.png": (
         "Figure 3. Twenty-Seven-Quarter Observational FDA FAERS Pharmacovigilance (2020Q1–2026Q3, N = 9,779,939 Surviving Cases After "
-        "Purging 60,429 Deleted Reports) Across HER-Family Oncology Modalities. (A) Purified malignant breast-restricted (N = 163,569) "
-        "and lung/NSCLC-restricted (N = 93,385) within-stratum ROR matrix († BH-FDR <em>q</em> &lt; 0.05 and ROR &gt; 1.0) contrasting "
-        "trastuzumab deruxtecan ILD/pneumonitis (ROR = 6.69 breast; 4.24 lung), trastuzumab cardiotoxicity (4.86), tucatinib "
-        "hepatotoxicity (1.89) and diarrhea (5.41), neratinib diarrhea (13.73), afatinib diarrhea (6.09) and skin/mucosal (4.44), "
+        "Purging 60,429 Deleted Reports) Across HER-Family Oncology Modalities. (A) Purified invasive breast-restricted (N = 163,441) "
+        "and lung/NSCLC-restricted (N = 93,370) within-stratum ROR matrix († BH-FDR <em>q</em> &lt; 0.05 and ROR &gt; 1.0) contrasting "
+        "trastuzumab deruxtecan ILD/pneumonitis (ROR = 6.69 breast; 4.24 lung), trastuzumab cardiotoxicity (4.87), tucatinib "
+        "hepatotoxicity (1.89) and diarrhea (5.41), neratinib diarrhea (13.72), afatinib diarrhea (6.09) and skin/mucosal (4.44), "
         "and osimertinib QTc prolongation (3.18). (B) Strictly disjoint (0-overlap) active-comparator ORs and lung/NSCLC co-reporting "
-        "audit (95% CI, plain-number log axis), including T-DXd vs. osimertinib lung ILD (OR = 6.73, <em>q</em> = 2.55 × 10⁻³⁷), "
-        "osimertinib + QTc drug (OR = 6.85, <em>q</em> = 4.92 × 10⁻⁶; 1/13 definite calendar overlap, 2/3 open-interval), statin "
-        "comorbidity flag (OR = 3.14), levothyroxine null control (OR = 1.42), and non-concurrent CYP3A4i–ILD (OR = 5.58, 0/8 definite "
-        "overlap). (C) Annual solid-tumor primary-suspect reporting (*2026 = Q1–Q3; zenocutuzumab has 7 global PS cases including "
-        "2 infusion-related reactions and 1 fatal sepsis post-Dec 2024 launch)."
+        "audit (95% CI, plain-number log axis), including T-DXd vs. osimertinib lung ILD (OR = 6.74, <em>q</em> = 2.28 × 10⁻³⁷), "
+        "osimertinib + QTc drug (OR = 6.85, <em>q</em> = 4.95 × 10⁻⁶; 1/13 definite calendar overlap, 2/3 open-interval), statin "
+        "confounding flag (OR = 3.14), levothyroxine null control (OR = 1.42), and CYP3A4i–ILD (OR = 4.88, 0/7 definite overlap, "
+        "1 definite post, 6 indeterminate). (C) Annual solid-tumor primary-suspect reporting (*2026 = Q1–Q3; zenocutuzumab has 7 global "
+        "PS cases including 2 infusion-related reactions and 1 fatal sepsis post-Dec 2024 launch)."
     ),
     "figures/fig4_erbb3_structure_sasa.png": (
         "Figure 4. Nineteen-Structure Dual-Compartment Human ERBB3 3D Structural Atlas (15 X-Ray, 4 Cryo-EM) and Biological-Assembly "
@@ -94,7 +94,8 @@ FIGURE_CAPTIONS = {
         "Multi-Parameter Score (MPS, using manual basic-amine pKa estimates 7.6–8.0) versus TPSA (Å²) across eight clinical/tool "
         "inhibitors (MPS 11.38–18.93), published covalent Cys721 adamantane hydrophobic-tag degrader TX2-121-1 (cLogP 7.38, TPSA "
         "140.3 Å², MPS 20.34), reversible 6OP9 bosutinib PROTACs (ERBB3-DEG-1..3, MPS 24.02–32.34), and covalent Cys721 PROTACs "
-        "(ERBB3-DEG-4..6, MPS 20.94–29.27, lowering cLogP by 1.74–1.79 units versus TX2-121-1 while exceeding oral bRo5 MPS ≤ 15). "
+        "(ERBB3-DEG-4..6, MPS 20.94–29.27; CRBN designs ERBB3-DEG-4 and ERBB3-DEG-6 lower cLogP by 1.74–1.79 units versus TX2-121-1 "
+        "while VHL ERBB3-DEG-5 is +0.44 units higher, and all exceed oral bRo5 MPS ≤ 15). "
         "(B) Single-pass uniform-scale 2D structures (0.44% post-draw bond-length variance, zero heteroatom glyph overlaps, crisp black "
         "heteroatoms, inline CIP labels disabled) with pastel atom-only warhead (blue reversible 6OP9 bosutinib / teal covalent Cys721 "
         "TX2 core) and E3 recruiter (amber C4-(<em>S</em>)-lenalidomide or C4-(<em>S</em>)-4-oxy-lenalidomide / violet "
@@ -171,10 +172,10 @@ def apply_text_node_transforms(html: str) -> str:
             r'<span class="ci-nowrap">\1&nbsp;×&nbsp;10\2</span>',
             tok,
         )
-        # Lock InChIKeys so they never split mid-identifier in body prose
+        # Lock InChIKeys with ASCII hyphens preserved inside nowrap span for verbatim copyability
         tok = re.sub(
             r"\b([A-Z]{14}-[A-Z]{10}-[A-Z])\b",
-            lambda m: '<span class="ci-nowrap">' + m.group(1).replace("-", "&#8209;") + "</span>",
+            r'<span class="ci-nowrap">\1</span>',
             tok,
         )
         # Lock short identifiers that should never wrap mid-hyphen
@@ -251,7 +252,7 @@ def postprocess_html(html: str) -> str:
 CSS = """
 @page {
   size: letter;
-  margin: 0.39in 0.46in 0.43in 0.46in;
+  margin: 0.36in 0.46in 0.39in 0.46in;
   @bottom-center {
     content: counter(page);
     font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
@@ -262,8 +263,8 @@ CSS = """
 * { box-sizing: border-box; }
 body {
   font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", "Segoe UI", Arial, sans-serif;
-  font-size: 7.90pt;
-  line-height: 1.30;
+  font-size: 7.72pt;
+  line-height: 1.26;
   color: #111827;
   margin: 0;
   padding: 0;
@@ -292,7 +293,7 @@ h3 {
   break-after: avoid;
   page-break-after: avoid;
 }
-p { margin: 0 0 4.4pt 0; text-align: justify; hyphens: none; }
+p { margin: 0 0 3.8pt 0; text-align: justify; hyphens: none; }
 p.meta-block { text-align: left; hyphens: none; line-height: 1.36; font-size: 7.95pt; }
 p.left-p { text-align: left; hyphens: none; }
 p.table-title { margin: 5.2pt 0 2.2pt 0; break-after: avoid; page-break-after: avoid; text-align: left; hyphens: none; }
@@ -301,8 +302,8 @@ hr { border: none; border-top: 0.75pt solid #e2e8f0; margin: 5.2pt 0; }
 ul, ol { margin: 1.8pt 0 4.2pt 0; padding-left: 13.5pt; }
 li { margin-bottom: 1.9pt; text-align: justify; hyphens: none; }
 ul.data-list li { text-align: left; hyphens: none; font-size: 7.35pt; line-height: 1.25; margin-bottom: 1.5pt; }
-ol.refs-list { font-size: 6.70pt; line-height: 1.25; margin-top: 2.2pt; }
-ol.refs-list li { margin-bottom: 1.4pt; text-align: left; hyphens: none; }
+ol.refs-list { font-size: 5.75pt; line-height: 1.13; margin-top: 1.5pt; column-count: 2; column-gap: 15pt; }
+ol.refs-list li { margin-bottom: 0.7pt; text-align: left; hyphens: none; break-inside: avoid; }
 code {
   font-family: "SFMono-Regular", Menlo, Consolas, monospace;
   font-size: 6.75pt;

@@ -4,11 +4,12 @@
 Strictly reads ONLY tracked repository CSVs (zero temporary-cache reads) at exact 7.44 in print
 width (1.000x PDF scale), keeping all matplotlib text >= 5.8 pt with plain-number tick labels on
 logarithmic axes (zero <5.5 pt superscript exponents) and viability wording throughout.
-Figure 5 Panel B uses a single-pass MolDraw2DCairo renderer (w_px=1000, h_px=450,
-fixedBondLength=35.0, fixedFontSize=35, addStereoAnnotation=False, highlightAtoms only with
+Figure 5 Panel B uses a single-pass MolDraw2DCairo renderer (w_px=960, h_px=415,
+fixedBondLength=33.0, fixedFontSize=34, addStereoAnnotation=False, highlightAtoms only with
 highlightBonds=[], crisp black heteroatoms) with optimal 1-degree bounding-box rotation and
-post-draw assertions verifying <= 2.0% bond-length variance, 0 SVG heteroatom glyph overlaps,
->= 5.8 pt printed NH2 subscript size, and zero border clipping across all 6 ERBB3 PROTAC blueprints.
+post-draw assertions verifying <= 2.0% median bond-length spread, 0 SVG heteroatom glyph overlaps,
+and zero border clipping across all 6 ERBB3 PROTAC blueprints (yielding ~6.05 pt nominal printed
+NH2 subscript size at 1.000x US Letter scale).
 """
 
 from __future__ import annotations
@@ -188,12 +189,12 @@ def make_fig1() -> None:
         "Breast: HER2+": (5.45, 42.5, "right", C_RED, "HER2+ Breast\n(40.0%, n=15)"),
         "Head and Neck": (3.20, 36.2, "right", C_BLUE, "Head & Neck\n(35.5%, n=76)"),
         "Esophagus/Stomach": (4.25, 27.6, "right", C_BLUE, "Esoph/Stom (23.9%)"),
-        "Ovary/Fallopian Tube": (2.35, 22.0, "right", "#334155", "Ovary (16.4%)"),
-        "Biliary Tract": (4.05, 18.8, "right", C_BLUE, "Biliary (15.2%)"),
-        "Lung": (2.25, 12.8, "right", "#334155", "Lung (8.9%)"),
+        "Ovary/Fallopian Tube": (2.10, 17.6, "right", "#334155", "Ovary (16.4%)"),
+        "Biliary Tract": (4.15, 21.8, "right", C_BLUE, "Biliary (15.2%)"),
+        "Lung": (2.25, 11.8, "right", "#334155", "Lung (8.9%)"),
         "Breast": (5.16, 33.2, "center", C_BLUE, "Breast All\n(16.3%)"),
-        "Skin": (7.18, 21.8, "right", C_PURPLE, "Skin (#1 Expr\n6.53; 9.1%,\nn=66)"),
-        "Bowel": (7.18, -5.0, "right", "#b45309", "Colorectal/Bowel (#2 Expr 6.11,\n0.0% Ess; #1 GI/Epithelial)"),
+        "Skin": (7.18, 21.8, "right", C_PURPLE, "Skin (#1 Lineage\n6.53; 9.1%,\nn=66)"),
+        "Bowel": (7.18, -5.0, "right", "#b45309", "Colorectal/Bowel (#2 Lineage 6.11,\n0.0% Ess; #1 GI Lineage)"),
     }
     for _, r in plot_b.iterrows():
         nm = r["group_name"]
@@ -490,11 +491,6 @@ def make_fig3() -> None:
     ]
     for col_k, lbl, col, mk in series:
         axC.plot(yrs, tr[col_k].values, color=col, marker=mk, ms=3.6, lw=1.35, label=lbl)
-    axC.text(
-        2021.70, 3550, "Zenocutuzumab: 7 global PS\n(2 IRR, 1 sepsis; Dec 2024)",
-        ha="center", va="center", fontsize=5.8, fontweight="bold", color="#0f172a",
-        bbox=dict(boxstyle="round,pad=0.22", fc="#f8fafc", ec="#94a3b8", lw=0.6),
-    )
     axC.set_xlim(2019.65, 2026.35)
     axC.set_xticks(yrs)
     axC.set_xticklabels([f"{y}*" if y == 2026 else str(y) for y in yrs], fontsize=5.85)
