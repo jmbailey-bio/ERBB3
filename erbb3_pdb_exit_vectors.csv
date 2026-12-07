@@ -1,0 +1,8 @@
+pdb_id,complex_label,ligand_ccd,exit_atom,element,bioasm1_atom_sasa_a2,lattice_atom_sasa_a2,lattice_delta_sasa_a2,min_protein_dist_at_plus6a,plus6a_steric_clear_ge3a,dist_to_cys721_sg_a
+6OP9,HER3 PKD + Bosutinib (DB8),DB8,CAO,C,61.14,61.14,0.0,11.77,True,12.87
+6OP9,HER3 PKD + Bosutinib (DB8),DB8,NBI,N,8.2,8.2,0.0,10.94,True,11.91
+3KEX,HER3 PKD + AMP-PNP (Jura),ANP,O3',O,35.49,35.49,0.0,4.3,True,8.91
+3LMG,HER3 PKD + AMP-PNP (Shi),ANP,O3',O,30.8,30.8,0.0,4.4,True,8.42
+4RIW,EGFR-HER3 WT Kinase Heterodimer,ANP,O3',O,32.81,32.81,0.0,5.02,True,8.85
+4RIX,EGFR-HER3 Q790R (Q809R) Heterodimer,ANP,O3',O,31.47,31.47,0.0,5.78,True,8.83
+4RIY,EGFR-HER3 E909G (E928G) Heterodimer,ANP,O3',O,31.47,31.47,0.0,5.58,True,8.82

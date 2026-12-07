@@ -1,0 +1,6 @@
+run_id,perturbation,total_tokens,valid_tokens,malformed_tokens,unique_genes,duplicate_tokens,sign_conflict_count,sign_conflicts,n_up_unique,n_down_unique,erbb3_predicted_sign,top50_up_ribo_oxphos_count,top50_up_ribo_oxphos_pct,all_up_ribo_oxphos_pct,prompt_echo_count,prompt_echo_pct_of_source,prompt_echo_down_count,stripped_unique_genes
+zenocutuzumab,zenocutuzumab,512,512,0,507,5,0,,252,255,-1,1,2.0,1.2,14,28.0,14,488
+patritumab_deruxtecan,patritumab deruxtecan,512,512,0,509,3,0,,256,253,-1,10,20.0,7.0,7,14.0,6,483
+seribantumab,seribantumab,512,512,0,508,4,2,BCL2L1;THBS1,253,253,-1,0,0.0,1.6,16,32.0,15,484
+erbb3_crispr_ko,ERBB3 CRISPR knockout,512,512,0,510,2,0,,254,256,-1,29,58.0,39.8,14,28.0,14,394
+lapatinib,lapatinib,512,512,0,511,1,0,,255,256,-1,26,52.0,32.2,14,28.0,13,413

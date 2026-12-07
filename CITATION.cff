@@ -1,0 +1,26 @@
+cff-version: 1.2.0
+message: "If you use this study, code, or primary-data tables, please cite this work as below."
+title: "Dual-Compartment Translational Pharmacology of Pseudokinase ERBB3: Genomics, Compensatory Transcriptomics, Pharmacovigilance, and Structure-Guided Degrader Design"
+type: software
+authors:
+  - family-names: Bailey
+    given-names: Jacob M.
+    orcid: "https://orcid.org/0009-0000-6433-5772"
+    affiliation: Independent Researcher
+date-released: "2026-12-07"
+version: "1.0.0"
+repository-code: "https://github.com/jmbailey-bio/ERBB3"
+license: MIT
+keywords:
+  - ERBB3
+  - HER3
+  - pseudokinase
+  - zenocutuzumab
+  - patritumab deruxtecan
+  - izalontamab brengitecan
+  - DepMap
+  - PRISM
+  - FDA FAERS
+  - cryo-EM
+  - SASA
+  - PROTAC
