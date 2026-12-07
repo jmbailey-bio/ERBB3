@@ -69,31 +69,36 @@ VDW_RADII = {
 PROBE_RADIUS = 1.40
 
 # 19 experimental human ERBB3 (P21860) structures:
-# (pdb_id, compartment, complex_label, partner_class, lig_ccd, release_year)
+# (pdb_id, compartment, complex_label, partner_class, lig_ccd, release_year, construct_notes)
 PKD_STRUCTURES = [
-    ("6OP9", "Intracellular_PKD", "HER3 PKD + Bosutinib (DB8)", "Small-molecule ATP-site TKI", "DB8", 2019),
-    ("3KEX", "Intracellular_PKD", "HER3 PKD + AMP-PNP (Jura)", "Nucleotide Mg-AMP-PNP", "ANP", 2009),
-    ("3LMG", "Intracellular_PKD", "HER3 PKD + AMP-PNP (Shi)", "Nucleotide Mg-AMP-PNP", "ANP", 2010),
-    ("4RIW", "Intracellular_PKD", "EGFR-HER3 WT Kinase Heterodimer", "Asymmetric Activator Heterodimer", "ANP", 2014),
-    ("4RIX", "Intracellular_PKD", "EGFR-HER3 Q790R (Q809R) Heterodimer", "Oncogenic Mutant Heterodimer", "ANP", 2014),
-    ("4RIY", "Intracellular_PKD", "EGFR-HER3 E909G (E928G) Heterodimer", "Oncogenic Mutant Heterodimer", "ANP", 2014),
+    ("6OP9", "Intracellular_PKD", "HER3 PKD + Bosutinib (DB8)", "Small-molecule ATP-site TKI (monomer)", "DB8", 2019, "HER3 PKD monomer; K694/K717/K824 NZ disordered"),
+    ("3KEX", "Intracellular_PKD", "HER3 PKD + AMP-PNP (Jura)", "ERBB3 Homodimer + Mg-AMP-PNP", "ANP", 2009, "HER3 PKD homodimer (A1-B1)"),
+    ("3LMG", "Intracellular_PKD", "HER3 PKD + AMP-PNP (Shi)", "Small-molecule Mg-AMP-PNP (monomer)", "ANP", 2010, "HER3 PKD monomer"),
+    ("4RIW", "Intracellular_PKD", "EGFR-HER3 WT Kinase Heterodimer", "Asymmetric Activator Heterodimer", "ANP", 2014, "HER3 WT activator; EGFR receiver V924R/F973A/L977A"),
+    ("4RIX", "Intracellular_PKD", "EGFR-HER3 Q790R (Q809R) Heterodimer", "Oncogenic Mutant Heterodimer", "ANP", 2014, "HER3 Q790R (prec Q809R); EGFR V924R/F973A/L977A"),
+    ("4RIY", "Intracellular_PKD", "EGFR-HER3 E909G (E928G) Heterodimer", "Oncogenic Mutant Heterodimer", "ANP", 2014, "HER3 E909G (prec E928G); EGFR V924R/F973A/L977A"),
 ]
 
 ECD_STRUCTURES = [
-    ("1M6B", "Extracellular_ECD", "HER3 ECD Apo Tethered", "Unliganded Monomer (Dom II-IV Tether)", None, 2002),
-    ("6KBI", "Extracellular_ECD", "HER3 ECD N418Q Tethered", "Glycan-Mutant Tethered Monomer", None, 2020),
-    ("7MN5", "Extracellular_ECD", "HER2-HER3-NRG1b Heterodimer (WT)", "Cryo-EM Active Heterodimer", None, 2021),
-    ("7MN6", "Extracellular_ECD", "HER2(S310F)-HER3-NRG1b Heterodimer", "Cryo-EM Oncogenic HER2 Heterodimer", None, 2021),
-    ("7MN8", "Extracellular_ECD", "HER2-HER3-NRG1b + Trastuzumab Fab", "Cryo-EM Heterodimer + HER2 mAb", None, 2021),
-    ("5O4O", "Extracellular_ECD", "HER3 ECD + Fab MF3178 (Zenocutuzumab Arm)", "Clinical Bispecific HER3 Arm (FDA)", None, 2018),
-    ("3P11", "Extracellular_ECD", "HER3 ECD I-III + Duligotuzumab (DL11) Fab", "Dual EGFR/HER3 Clinical Fab (Ph2)", None, 2011),
-    ("4LEO", "Extracellular_ECD", "HER3 ECD + Lumretuzumab (RG7116) Fab", "Anti-HER3 Clinical Fab (Ph1/2)", None, 2013),
-    ("4P59", "Extracellular_ECD", "HER3 ECD + Elgemtumab (LJM716) Fab", "Tether-Locking Clinical Fab (Ph1/2)", None, 2014),
-    ("5CUS", "Extracellular_ECD", "HER3 ECD + CDX-3379 (KTN3379) Fab", "Allosteric-Locking Clinical Fab (Ph2)", None, 2015),
-    ("7D85", "Extracellular_ECD", "HER3 Dom III + Barecetamab (ISU104) Fab", "Anti-HER3 Clinical Fab (Ph1)", None, 2021),
-    ("8YRY", "Extracellular_ECD", "HER3 Dom I + Hu3F8 Fab (2025 Cryo-EM)", "Cryo-EM Anti-HER3 Fab", None, 2025),
-    ("9I1Q", "Extracellular_ECD", "HER3 ECD + TK-huA3 Fab (2025 X-ray)", "Anti-HER3 Fab (2025)", None, 2025),
+    ("1M6B", "Extracellular_ECD", "HER3 ECD Apo Tethered", "Unliganded Monomer (Dom II-IV Tether)", None, 2002, "HER3 mature I61V (prec I80V)"),
+    ("6KBI", "Extracellular_ECD", "HER3 ECD N418Q Homodimer (A2)", "Glycan-Mutant Homodimer (A2)", None, 2020, "HER3 mature N418Q (prec N437Q) A2 homodimer"),
+    ("7MN5", "Extracellular_ECD", "HER2-HER3-NRG1b Heterodimer (WT)", "Cryo-EM Active Heterodimer", None, 2021, "HER2 WT at 310 (585 HER3 aa); ICD Q809R/E928G/G778D unresolved"),
+    ("7MN6", "Extracellular_ECD", "HER2(S310F)-HER3-NRG1b Heterodimer", "Cryo-EM Oncogenic HER2 Heterodimer", None, 2021, "HER2 S310F (599 HER3 aa); matched no-Fab reference for 7MN8"),
+    ("7MN8", "Extracellular_ECD", "HER2(S310F)-HER3-NRG1b + Trastuzumab Fab", "Cryo-EM Oncogenic HER2 Heterodimer + mAb", None, 2021, "HER2 S310F (599 HER3 aa) + Trastuzumab Fab on HER2 Dom IV"),
+    ("5O4O", "Extracellular_ECD", "HER3 ECD + Fab MF3178 (Zenocutuzumab Arm)", "Clinical Bispecific HER3 Arm (FDA)", None, 2018, "MF3178 anti-HER3 Fab arm of zenocutuzumab"),
+    ("3P11", "Extracellular_ECD", "HER3 ECD I-III + Duligotuzumab (DL11) Fab", "Dual EGFR/HER3 Clinical Fab (Ph2)", None, 2011, "Dual-action Fab DL11"),
+    ("4LEO", "Extracellular_ECD", "HER3 ECD + Lumretuzumab (RG7116) Fab", "Anti-HER3 Clinical Fab (Ph1/2)", None, 2013, "RG7116 Domain I Fab"),
+    ("4P59", "Extracellular_ECD", "HER3 ECD + Elgemtumab (LJM716) Fab", "Tether-Locking Clinical Fab (Ph1/2)", None, 2014, "LJM716 Domain II+IV tether-locking Fab"),
+    ("5CUS", "Extracellular_ECD", "HER3 ECD + CDX-3379 (KTN3379) Fab", "Allosteric-Locking Clinical Fab (Ph2)", None, 2015, "KTN3379 Domain II+III allosteric Fab burying R475"),
+    ("7D85", "Extracellular_ECD", "HER3 Dom III + Barecetamab (ISU104) Fab", "Anti-HER3 Clinical Fab (Ph1)", None, 2021, "ISU104 Domain III Fab"),
+    ("8YRY", "Extracellular_ECD", "HER3 Dom I + Hu3F8 / DB-1310 Fab (2025 Cryo-EM)", "Cryo-EM Anti-HER3 Fab", None, 2025, "DB-1310/Hu3F8 Fab bound to Domain I-II"),
+    ("9I1Q", "Extracellular_ECD", "HER3 ECD + TK-huA3 Fab (2:1 A2B1C1, 2025 X-ray)", "Anti-HER3 Fab (2:1 Assembly, 2025)", None, 2025, "BioAssembly 1 = 2:1 (A1+C1 HER3 + E2/J2 Fab); focal Fab-bound C1"),
 ]
+
+STANDARD_AA = {
+    "ALA","ARG","ASN","ASP","CYS","GLN","GLU","GLY","HIS","ILE",
+    "LEU","LYS","MET","PHE","PRO","SER","THR","TRP","TYR","VAL","MSE","PTR","TPO","SEP",
+}
 
 # Precursor P21860 ECD domain boundaries (full-length precursor numbering; mature = precursor - 19)
 ECD_DOMAINS_PRECURSOR = {
@@ -186,14 +191,15 @@ def build_bioassembly(st: gemmi.Structure, asm_index: int = 0) -> tuple[gemmi.Mo
     return st[0].clone(), "ASU_Fallback"
 
 
-def identify_erbb3_chain_and_offset(model: gemmi.Model, compartment: str) -> tuple[gemmi.Chain, int, str]:
-    """Identify focal human ERBB3 polymer chain and exact numbering offset relative to UniProt P21860 precursor (1-1342).
+def identify_erbb3_chains_and_focal(model: gemmi.Model, compartment: str) -> tuple[gemmi.Chain, int, str, set[str]]:
+    """Identify ALL human ERBB3 polymer chains in BioAssembly 1 and select the focal chain.
 
-    Returns (chain, precursor_minus_pdb_offset, convention_label).
-    Example: mature numbering (Cys721 vs precursor Cys740) -> offset = +19 so precursor_num = pdb_num + 19.
-    Precursor numbering (7MN5, 5O4O, 4P59) -> offset = 0 so precursor_num = pdb_num.
+    When non-ERBB3 protein partner chains (Fab, HER2, NRG1b, EGFR) are present in BioAssembly 1,
+    select the ERBB3 chain making closest CA contact with the non-ERBB3 protein partner (crucial
+    for 2:1 assemblies like 9I1Q where chain C1 binds TK-huA3 Fab while chain A1 sits >28 A away).
+    Otherwise select the longest ERBB3 chain (tie-break A/C/A1).
+    Returns (focal_chain, precursor_minus_pdb_offset, convention_label, all_erbb3_chain_names).
     """
-    # Authoritative P21860 motif anchors: (motif, exact_precursor_1based_pos_of_motif_start)
     if compartment == "Intracellular_PKD":
         anchors = [("VCIKVI", 739), ("HRNLAA", 832), ("DFGVAD", 852), ("DHMLAI", 758)]
     else:
@@ -202,7 +208,7 @@ def identify_erbb3_chain_and_offset(model: gemmi.Model, compartment: str) -> tup
             ("NADLSF", 71), ("DLSFLQW", 73), ("LVYNKL", 263), ("LTFQLE", 268),
             ("PKACEG", 328), ("GSRFQTV", 337),
         ]
-    best = None
+    e3_hits: list[tuple[gemmi.Chain, int, str, int]] = []
     for ch in model:
         poly = ch.get_polymer()
         if len(poly) < 40:
@@ -213,16 +219,45 @@ def identify_erbb3_chain_and_offset(model: gemmi.Model, compartment: str) -> tup
             if idx >= 0:
                 pdb_num = poly[idx].seqid.num
                 off = prec_pos - pdb_num
-                # Prefer longest ERBB3 chain, tie-break by chain A/C
-                score = len(poly) + (10 if ch.name in ("A", "C", "A1") else 0)
-                if best is None or score > best[0]:
-                    conv = "Precursor_P21860 (offset=0)" if off == 0 else (
-                        "Mature_Cleaved (precursor=pdb+19)" if off == 19 else f"Custom (precursor=pdb{off:+d})"
-                    )
-                    best = (score, ch, off, conv)
+                conv = "Precursor_P21860 (offset=0)" if off == 0 else (
+                    "Mature_Cleaved (precursor=pdb+19)" if off == 19 else f"Custom (precursor=pdb{off:+d})"
+                )
+                e3_hits.append((ch, off, conv, len(poly)))
                 break
-    assert best is not None, f"Could not identify ERBB3 chain in {compartment}"
-    return best[1], best[2], best[3]
+    assert e3_hits, f"Could not identify ERBB3 chain in {compartment}"
+    e3_names = {h[0].name for h in e3_hits}
+
+    # Check if non-ERBB3 protein partner chains exist
+    non_e3_ca_list = []
+    for ch in model:
+        if ch.name in e3_names:
+            continue
+        poly = ch.get_polymer()
+        if len(poly) < 20:
+            continue
+        for r in poly:
+            a = r.find_atom("CA", "*")
+            if a is not None and a.occ > 0.0:
+                non_e3_ca_list.append([a.pos.x, a.pos.y, a.pos.z])
+
+    if len(e3_hits) > 1 and non_e3_ca_list:
+        partner_ca = np.asarray(non_e3_ca_list, dtype=float)
+        best_hit = None
+        best_d = 1e9
+        for ch, off, conv, plen in e3_hits:
+            ca = np.array([[a.pos.x, a.pos.y, a.pos.z] for r in ch.get_polymer() for a in r if a.name == "CA" and a.occ > 0.0])
+            if len(ca) == 0:
+                continue
+            d = float(np.min(np.linalg.norm(ca[:, None, :] - partner_ca[None, :, :], axis=2)))
+            if d < best_d - 0.5 or (abs(d - best_d) <= 0.5 and best_hit is not None and plen > best_hit[3]):
+                best_d = d
+                best_hit = (ch, off, conv, plen)
+        assert best_hit is not None
+        return best_hit[0], best_hit[1], best_hit[2], e3_names
+
+    # Default: longest ERBB3 chain, tie-break A/C/A1
+    best_hit = max(e3_hits, key=lambda h: h[3] + (10 if h[0].name in ("A", "C", "A1") else 0))
+    return best_hit[0], best_hit[1], best_hit[2], e3_names
 
 
 def build_external_lattice_env(
@@ -412,13 +447,13 @@ def analyze_pkd_structures() -> tuple[list[dict[str, Any]], list[dict[str, Any]]
     exit_rows: list[dict[str, Any]] = []
     lysine_rows: list[dict[str, Any]] = []
 
-    for pdb_id, comp, label, pclass, lig_ccd, yr in PKD_STRUCTURES:
+    for pdb_id, comp, label, pclass, lig_ccd, yr, cnotes in PKD_STRUCTURES:
         cif_path = ensure_mmcif(pdb_id)
         st = gemmi.read_structure(str(cif_path))
         meth = st.info["_exptl.method"] if "_exptl.method" in st.info else "X-RAY DIFFRACTION"
         is_cryo = "ELECTRON" in meth.upper()
         asm_model, asm_name = build_bioassembly(st, 0)
-        focal_ch, off, conv_lbl = identify_erbb3_chain_and_offset(asm_model, comp)
+        focal_ch, off, conv_lbl, _ = identify_erbb3_chains_and_focal(asm_model, comp)
 
         # Find focal ligand nearest focal_ch
         poly_ca = np.array([[a.pos.x, a.pos.y, a.pos.z] for r in focal_ch.get_polymer() for a in r if a.name == "CA" and a.occ > 0.0])
@@ -537,14 +572,28 @@ def analyze_pkd_structures() -> tuple[list[dict[str, Any]], list[dict[str, Any]]
                     "in_le30a_exit_zone": bool(is_exposed and d_exit <= 30.0),
                 })
 
-        # Evaluate +6 A steric clearance from actual exit atom along outward unit vector
+        # Evaluate +6 A steric clearance from actual exit atom along outward radial vector
+        # AND (for 6OP9 DB8 NBI) along the observed covalent NBI->CAO bond axis!
         prot_coords = base_c[e3_idx + partner_idx]
+        cao_xyz = None
+        if pdb_id == "6OP9":
+            cao_hits = [gi for gi in lig_idx if meta[gi]["atom"] == "CAO"]
+            if cao_hits:
+                cao_xyz = base_c[cao_hits[0]]
         for gi in eval_atoms:
             ex_xyz = base_c[gi]
             v = ex_xyz - pocket_center
             v = v / max(1e-9, float(np.linalg.norm(v)))
             probe_6a = ex_xyz + 6.0 * v
             min_prot_d_6a = float(np.min(np.linalg.norm(prot_coords - probe_6a, axis=1)))
+            bond_axis_d_6a = None
+            bond_vs_radial_deg = None
+            if pdb_id == "6OP9" and meta[gi]["atom"] == "NBI" and cao_xyz is not None:
+                vb = cao_xyz - ex_xyz
+                vb = vb / max(1e-9, float(np.linalg.norm(vb)))
+                probe_bond_6a = ex_xyz + 6.0 * vb
+                bond_axis_d_6a = float(np.min(np.linalg.norm(prot_coords - probe_bond_6a, axis=1)))
+                bond_vs_radial_deg = float(math.degrees(math.acos(max(-1.0, min(1.0, float(np.dot(v, vb)))))))
             k_pos = lig_idx.index(gi)
             exit_rows.append({
                 "pdb_id": pdb_id,
@@ -556,14 +605,28 @@ def analyze_pkd_structures() -> tuple[list[dict[str, Any]], list[dict[str, Any]]
                 "lattice_atom_sasa_a2": clean_zero(float(lig_sasa_lat[k_pos]), 2),
                 "lattice_delta_sasa_a2": clean_zero(float(lig_sasa_lat[k_pos] - lig_sasa_asm[k_pos]), 2),
                 "min_protein_dist_at_plus6a": clean_zero(min_prot_d_6a, 2),
+                "min_protein_dist_at_plus6a_bond_axis": clean_zero(bond_axis_d_6a, 2),
+                "bond_vs_radial_angle_deg": clean_zero(bond_vs_radial_deg, 2),
                 "plus6a_steric_clear_ge3a": bool(min_prot_d_6a >= 3.0),
                 "dist_to_cys721_sg_a": clean_zero(float(np.linalg.norm(ex_xyz - c721_sg)), 2) if c721_sg is not None else None,
             })
 
-        # For EGFR-HER3 heterodimers (4RIW/4RIX/4RIY), measure ERBB3 C-lobe interface burial onto EGFR
+        # Strictly separate PROTEIN-PARTNER burial (e.g., EGFR C-lobe in 4RIW-4RIY or ERBB3 homodimer in 3KEX)
+        # from small-molecule ATP-pocket ligand/Mg2+ burial!
+        partner_poly_idx = [i for i in partner_idx if meta[i]["resname"] in STANDARD_AA]
         e3_monomer_sasa = float(compute_sasa_subset(base_c[e3_idx], base_r[e3_idx], base_c[e3_idx], base_r[e3_idx], self_indices_in_env=list(range(len(e3_idx)))).sum())
+        if partner_poly_idx:
+            prot_env_idx = e3_idx + partner_poly_idx
+            e3_prot_partner_sasa = float(compute_sasa_subset(
+                base_c[e3_idx], base_r[e3_idx], base_c[prot_env_idx], base_r[prot_env_idx],
+                self_indices_in_env=list(range(len(e3_idx))),
+            ).sum())
+        else:
+            e3_prot_partner_sasa = e3_monomer_sasa
         e3_asm_sasa = float(compute_sasa_subset(base_c[e3_idx], base_r[e3_idx], base_c, base_r, self_indices_in_env=e3_idx).sum())
-        interface_buried = max(0.0, e3_monomer_sasa - e3_asm_sasa)
+        protein_partner_buried = max(0.0, e3_monomer_sasa - e3_prot_partner_sasa)
+        ligand_het_buried = max(0.0, e3_prot_partner_sasa - e3_asm_sasa)
+        total_asm_buried = max(0.0, e3_monomer_sasa - e3_asm_sasa)
 
         # Check E909/E928 distance to EGFR partner chain if heterodimer
         e909_partner_d = None
@@ -599,8 +662,11 @@ def analyze_pkd_structures() -> tuple[list[dict[str, Any]], list[dict[str, Any]]
             "n_surface_lys_le30a": n_lys_le30,
             "n_surface_lys_c721_10_25a": n_lys_c721_10_25,
             "n_surface_lys_c721_le30a": n_lys_c721_le30,
-            "erbb3_partner_buried_sasa_a2": clean_zero(interface_buried, 1),
+            "erbb3_protein_partner_buried_sasa_a2": clean_zero(protein_partner_buried, 1),
+            "erbb3_ligand_het_buried_sasa_a2": clean_zero(ligand_het_buried, 1),
+            "erbb3_total_asm_buried_sasa_a2": clean_zero(total_asm_buried, 1),
             "external_lattice_mates": n_mates_full,
+            "construct_notes": cnotes,
         })
 
     return summary_rows, exit_rows, lysine_rows
@@ -610,27 +676,30 @@ def analyze_ecd_structures() -> tuple[list[dict[str, Any]], list[dict[str, Any]]
     ecd_summary_rows: list[dict[str, Any]] = []
     epitope_rows: list[dict[str, Any]] = []
 
-    for pdb_id, comp, label, pclass, _, yr in ECD_STRUCTURES:
+    for pdb_id, comp, label, pclass, _, yr, cnotes in ECD_STRUCTURES:
         cif_path = ensure_mmcif(pdb_id)
         st = gemmi.read_structure(str(cif_path))
         meth = st.info["_exptl.method"] if "_exptl.method" in st.info else "X-RAY DIFFRACTION"
         is_cryo = "ELECTRON" in meth.upper()
         asm_model, asm_name = build_bioassembly(st, 0)
-        focal_ch, off, conv_lbl = identify_erbb3_chain_and_offset(asm_model, comp)
+        focal_ch, off, conv_lbl, all_e3_names = identify_erbb3_chains_and_focal(asm_model, comp)
 
         base_c, base_r, meta = extract_model_atoms(asm_model, focal_ch, None, off)
-        # Distinguish biological protein-partner chains vs covalent N-glycans/buffer HETATMs
+        # Distinguish focal non-ERBB3 protein partners (Fab / HER2 / NRG1b) vs second ERBB3 homodimer protomer vs covalent N-glycans
         e3_idx = [i for i, m in enumerate(meta) if m["kind"] == "erbb3_poly"]
-        partner_poly_idx = [
+        non_e3_partner_poly_idx = [
             i for i, m in enumerate(meta)
-            if m["kind"] == "assembly_partner" and m["resname"] in {
-                "ALA","ARG","ASN","ASP","CYS","GLN","GLU","GLY","HIS","ILE",
-                "LEU","LYS","MET","PHE","PRO","SER","THR","TRP","TYR","VAL","MSE","PTR","TPO","SEP"
-            }
+            if m["kind"] == "assembly_partner" and m["resname"] in STANDARD_AA and m["chain"] not in all_e3_names
         ]
-        partner_all_idx = [i for i, m in enumerate(meta) if m["kind"] == "assembly_partner"]
+        other_e3_poly_idx = [
+            i for i, m in enumerate(meta)
+            if m["kind"] == "assembly_partner" and m["resname"] in STANDARD_AA and m["chain"] in all_e3_names
+        ]
+        # For Fab/heterodimer complexes (including 2:1 9I1Q), measure primary partner burial against non-ERBB3 chains;
+        # for pure ERBB3 homodimers (6KBI A2), measure homodimer burial against the partner ERBB3 chain.
+        partner_poly_idx = non_e3_partner_poly_idx if non_e3_partner_poly_idx else other_e3_poly_idx
 
-        # Exact 160-point SASA: ERBB3 monomer vs ERBB3+protein partners vs full BioAssembly-1 (incl. glycans) vs lattice
+        # Exact 160-point SASA: ERBB3 monomer vs primary protein partner vs all protein partners vs full BioAssembly-1 vs lattice
         sasa_mono = compute_sasa_subset(base_c[e3_idx], base_r[e3_idx], base_c[e3_idx], base_r[e3_idx], self_indices_in_env=list(range(len(e3_idx))))
         if partner_poly_idx:
             prot_env_idx = e3_idx + partner_poly_idx
@@ -640,12 +709,33 @@ def analyze_ecd_structures() -> tuple[list[dict[str, Any]], list[dict[str, Any]]
             )
         else:
             sasa_prot_partner = sasa_mono.copy()
+
+        # Also record secondary ERBB3-ERBB3 homodimer burial separately (e.g., 9I1Q C1-A1 or 6KBI B2-A1)
+        if other_e3_poly_idx:
+            hom_env_idx = e3_idx + other_e3_poly_idx
+            sasa_hom = compute_sasa_subset(
+                base_c[e3_idx], base_r[e3_idx], base_c[hom_env_idx], base_r[hom_env_idx],
+                self_indices_in_env=list(range(len(e3_idx))),
+            )
+            homodimer_buried = float(np.maximum(0.0, sasa_mono - sasa_hom).sum())
+        else:
+            homodimer_buried = 0.0
+
+        all_prot_idx = e3_idx + non_e3_partner_poly_idx + other_e3_poly_idx
+        if len(all_prot_idx) > len(e3_idx):
+            sasa_all_prot = compute_sasa_subset(
+                base_c[e3_idx], base_r[e3_idx], base_c[all_prot_idx], base_r[all_prot_idx],
+                self_indices_in_env=list(range(len(e3_idx))),
+            )
+        else:
+            sasa_all_prot = sasa_mono.copy()
+
         sasa_asm = compute_sasa_subset(base_c[e3_idx], base_r[e3_idx], base_c, base_r, self_indices_in_env=e3_idx)
         lat_c, lat_r, n_mates = build_external_lattice_env(st, base_c[e3_idx], base_c, base_r, is_cryo)
         sasa_lat = compute_sasa_subset(base_c[e3_idx], base_r[e3_idx], lat_c, lat_r, self_indices_in_env=e3_idx)
 
         delta_partner = np.maximum(0.0, sasa_mono - sasa_prot_partner)
-        delta_glycan_het = np.maximum(0.0, sasa_prot_partner - sasa_asm)
+        delta_glycan_het = np.maximum(0.0, sasa_all_prot - sasa_asm)
         delta_lattice = sasa_lat - sasa_asm
 
         # Domain-resolved PROTEIN-PARTNER buried interface SASA (precursor P21860 boundaries)
@@ -687,6 +777,7 @@ def analyze_ecd_structures() -> tuple[list[dict[str, Any]], list[dict[str, Any]]
             "resolved_erbb3_residues": len(focal_ch.get_polymer()),
             "numbering_convention": conv_lbl,
             "protein_partner_buried_sasa_a2": clean_zero(float(delta_partner.sum()), 1),
+            "erbb3_homodimer_buried_sasa_a2": clean_zero(homodimer_buried, 1),
             "glycan_het_buried_sasa_a2": clean_zero(float(delta_glycan_het.sum()), 1),
             "dom1_buried_sasa_a2": dom_buried["Domain_I"],
             "dom2_buried_sasa_a2": dom_buried["Domain_II"],
@@ -697,6 +788,7 @@ def analyze_ecd_structures() -> tuple[list[dict[str, Any]], list[dict[str, Any]]
             "hotspot_contacts": "; ".join(hotspot_hits) if hotspot_hits else "None",
             "erbb3_lattice_delta_sasa_a2": clean_zero(float(delta_lattice.sum()), 1),
             "external_lattice_mates": n_mates,
+            "construct_notes": cnotes,
         })
 
         # Export top buried epitope residues per structure
@@ -735,7 +827,7 @@ def main() -> None:
     print(df_pkd[[
         "pdb_id", "resolution_a", "numbering_convention", "ligand_ccd", "cys721_to_lig_min_a",
         "top_exit_atom", "top_exit_bioasm1_sasa_a2", "lig_lattice_delta_sasa_a2",
-        "n_surface_lys_10_25a", "n_surface_lys_le30a", "erbb3_partner_buried_sasa_a2", "external_lattice_mates",
+        "n_surface_lys_10_25a", "n_surface_lys_le30a", "erbb3_protein_partner_buried_sasa_a2", "erbb3_ligand_het_buried_sasa_a2", "external_lattice_mates",
     ]].to_string(index=False))
 
     print("\n=== Pillar 4A Exit Vectors (+6 A Steric Clearance) ===")

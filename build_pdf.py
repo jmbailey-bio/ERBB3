@@ -43,59 +43,63 @@ CHROME_CANDIDATES = [
 FIGURE_CAPTIONS = {
     "figures/fig1_erbb3_depmap_prism.png": (
         "Figure 1. Broad DepMap 24Q4 GRCh38 Exon/sgRNA Map, Expression–Dependency Decoupling, and PRISM 24Q2 Chemical "
-        "Viability Benchmark. (A) GRCh38 exon architecture of <em>ERBB3</em> (NM_001982.4, 28 exons): all 13/13 Avana (4/4 Exons 2–3), "
-        "KY (5/5 Exons 2–3), and Humagne (4/4 Exons 7/10/13/17) spacers cut upstream of the transmembrane helix, pseudokinase domain "
-        "(C740/mature C721, H759, N834), and six C-terminal YXXM PI3K-docking motifs. (B) Median <em>ERBB3</em> expression versus "
-        "genetic essentiality across 1,129 unique patient donors (after collapsing 41 duplicated PatientIDs incl. AU565/SK-BR-3 PT-8CE6ah "
-        "and OC314/OC316 PT-3doOpy), contrasting HER2+ breast (40.0%) and head-and-neck (35.5%, <em>q</em> = 3.15 × 10⁻¹¹) against "
-        "colorectal/bowel cancer (peak median expression 6.11 log₂[TPM+1] yet 0.0% essentiality, 0/61 donors). (C) PRISM 24Q2 viability "
-        "reductions (% log₂FC &lt; −1.0 at 2.5 µM across REP.1M [1M] and REP.PRIMARY [PRI]), demonstrating sharp activity loss of HER2/pan-HER "
-        "TKIs and ATP-site binder bosutinib in non-HER2 <em>ERBB3</em>-dependent models."
+        "Viability Benchmark. (A) GRCh38 exon architecture of <em>ERBB3</em> (NM_001982.4, 28 exons): 12/13 spacers cut upstream "
+        "of the transmembrane helix (aa 642–664) and 13/13 cut upstream of the pseudokinase domain (aa 707–979; Humagne Exon 17 "
+        "cuts at juxtamembrane codon 670). (B) Median <em>ERBB3</em> expression versus genetic essentiality across 1,129 unique "
+        "patient donors (collapsing 41 duplicated donors including AU565/SK-BR-3 PT-8CE6ah and OC314/OC316 PT-3doOpy), contrasting "
+        "HER2+ breast (40.0%) and head-and-neck (35.5%, <em>q</em> = 3.15 × 10⁻¹¹) against skin/melanoma (#1 pan-cancer RNA 6.53, "
+        "9.1% essential) and colorectal/bowel cancer (#2 pan-cancer and #1 epithelial RNA 6.11 yet 0.0% essential, 0/61 donors). "
+        "(C) PRISM 24Q2 viability reductions (% crossing log₂FC &lt; −1.0 at 2.5 µM across REP.1M [1M] and REP.PRIMARY [PRI]), "
+        "highlighting reduced activity of HER2/pan-HER TKIs and ATP-site binder bosutinib in non-HER2 <em>ERBB3</em>-dependent models."
     ),
     "figures/fig2_erbb3_geo_cellgemma.png": (
         "Figure 2. Seven-Cohort Human NCBI GEO Bulk RNA-Seq Atlas and Verbatim CellGemma Empirical Calibration. (A) Uniformly reanalyzed "
-        "empirical log₂ fold-change heatmap (TwoSlopeNorm vcenter = 0.0; † genome-wide BH-FDR <em>q</em> &lt; 0.05) confirming unanimous "
-        "compensatory <em>ERBB3</em> transcriptional rebound under lapatinib (GSE304195 +0.83; GSE155341 +0.73), osimertinib (+1.40) and "
-        "erlotinib (+1.37, GSE323366), and alpelisib (+0.69, GSE207514), contrasted with shERBB3 silencing (GSE189461 −2.95), HER3-DXd "
-        "<em>CDKN1A</em> induction in 10 paired PDXs (GSE307574 +0.63), and clinical biopsy epithelial cellularity loss (GSE161743 <em>EPCAM</em> −1.76). "
-        "(B) Verbatim CellGemma artifact audit across all five 512-token runs showing 58% and 52% top-50 upregulated ribosomal/OXPHOS "
-        "inflation in <em>ERBB3</em> KO and lapatinib and two internal sign conflicts (<em>BCL2L1</em>, <em>THBS1</em>) in seribantumab. "
-        "(C) Ribo/prompt-stripped sign concordance (|log₂FC| ≥ 0.5; † BH-FDR <em>q</em> &lt; 0.05), highlighting direct biological "
-        "falsification of matched lapatinib versus GSE304195 (21.6%, OR = 0.067, <em>q</em> = 1.88 × 10⁻¹², red box)."
+        "empirical log₂ fold-change heatmap (zero-centered diverging scale; † genome-wide BH-FDR <em>q</em> &lt; 0.05) confirming "
+        "compensatory <em>ERBB3</em> transcriptional rebound under lapatinib (GSE304195 +0.83; GSE155341 +0.73), osimertinib (+1.40) "
+        "and erlotinib (+1.37 vs. 0 h DMSO, GSE323366), and alpelisib (+0.69, GSE207514), contrasted with shERBB3 silencing "
+        "(GSE189461 −2.95), non-significant HER3-DXd Day 7 <em>CDKN1A</em> trend in 10 paired PDXs (GSE307574 +0.63, <em>p</em> = 0.115), "
+        "and pooled clinical biopsy cellularity decline (GSE161743 <em>EPCAM</em> −1.76). (B) Verbatim CellGemma artifact audit across "
+        "five 512-token runs showing 58% and 52% top-50 upregulated ribosomal/OXPHOS/translation-factor prefix rates in <em>ERBB3</em> KO "
+        "and lapatinib and two internal sign conflicts (<em>BCL2L1</em>, <em>THBS1</em>) in seribantumab. (C) Ribo/prompt-stripped "
+        "sign concordance (|log₂FC| ≥ 0.5; † BH-FDR <em>q</em> &lt; 0.05), highlighting anti-concordance of matched lapatinib "
+        "versus GSE304195 (21.6%, OR = 0.067, <em>q</em> = 1.88 × 10⁻¹², red box)."
     ),
     "figures/fig3_erbb3_faers_pharmacovigilance.png": (
-        "Figure 3. Twenty-Seven-Quarter Primary FDA FAERS Pharmacovigilance (2020Q1–2026Q3, N = 9,779,939 Surviving Cases After Purging "
-        "60,429 Deleted Reports) Across HER-Family Oncology Modalities. (A) Strict competing-diagnosis-excluded Breast_Restricted "
-        "(N = 164,875) and NSCLC_Restricted (N = 93,527) within-stratum ROR matrix († BH-FDR <em>q</em> &lt; 0.05 and ROR &gt; 1.0) "
-        "contrasting trastuzumab deruxtecan ILD/pneumonitis (ROR = 6.66 Breast; 4.24 NSCLC), trastuzumab cardiotoxicity (4.84), "
-        "tucatinib hepatotoxicity (1.90) and diarrhea (5.44), neratinib diarrhea (13.85), afatinib diarrhea (6.07) and skin/mucosal (4.42), "
-        "and osimertinib QTc prolongation (3.14). (B) Strictly disjoint (0-overlap) head-to-head modality ORs and NSCLC DDI forensics "
-        "(95% CI, plain-number log axis), including T-DXd vs. osimertinib NSCLC ILD (OR = 6.72, <em>q</em> = 2.70 × 10⁻³⁷), osimertinib + "
-        "QTc drug (OR = 6.86, 2/3 THER overlapping), statin comorbidity flag (OR = 3.15), levothyroxine null control (OR = 1.43), and "
-        "protopathic CYP3A4i-ILD (OR = 5.57, 0/2 THER overlapping). (C) Annual solid-tumor primary-suspect reporting (*2026 = Q1–Q3 only; "
-        "zenocutuzumab remains sparse at 7 global PS cases post-Dec 2024 launch)."
+        "Figure 3. Twenty-Seven-Quarter Observational FDA FAERS Pharmacovigilance (2020Q1–2026Q3, N = 9,779,939 Surviving Cases After "
+        "Purging 60,429 Deleted Reports) Across HER-Family Oncology Modalities. (A) Purified malignant breast-restricted (N = 163,569) "
+        "and lung/NSCLC-restricted (N = 93,385) within-stratum ROR matrix († BH-FDR <em>q</em> &lt; 0.05 and ROR &gt; 1.0) contrasting "
+        "trastuzumab deruxtecan ILD/pneumonitis (ROR = 6.69 breast; 4.24 lung), trastuzumab cardiotoxicity (4.86), tucatinib "
+        "hepatotoxicity (1.89) and diarrhea (5.41), neratinib diarrhea (13.73), afatinib diarrhea (6.09) and skin/mucosal (4.44), "
+        "and osimertinib QTc prolongation (3.18). (B) Strictly disjoint (0-overlap) active-comparator ORs and lung/NSCLC co-reporting "
+        "audit (95% CI, plain-number log axis), including T-DXd vs. osimertinib lung ILD (OR = 6.73, <em>q</em> = 2.55 × 10⁻³⁷), "
+        "osimertinib + QTc drug (OR = 6.85, <em>q</em> = 4.92 × 10⁻⁶; 1/13 definite calendar overlap, 2/3 open-interval), statin "
+        "comorbidity flag (OR = 3.14), levothyroxine null control (OR = 1.42), and non-concurrent CYP3A4i–ILD (OR = 5.58, 0/8 definite "
+        "overlap). (C) Annual solid-tumor primary-suspect reporting (*2026 = Q1–Q3; zenocutuzumab has 7 global PS cases including "
+        "2 infusion-related reactions and 1 fatal sepsis post-Dec 2024 launch)."
     ),
     "figures/fig4_erbb3_structure_sasa.png": (
         "Figure 4. Nineteen-Structure Dual-Compartment Human ERBB3 3D Structural Atlas (15 X-Ray, 4 Cryo-EM) and Biological-Assembly "
         "Versus Lattice SASA Ablation. (A) Exact 160-point Fibonacci Shrake–Rupley protein-partner buried SASA (Å²) across Domains I–IV "
-        "(separating covalent N-linked glycans), contrasting cryo-EM HER2–HER3–NRG1β (7MN5 2,357 Å² vs. oncogenic HER2-S310F 7MN6 "
-        "3,063 Å², +732 Å² Domain II gain; trastuzumab-bound 7MN8 3,033 Å²) against clinical anti-HER3 Fabs including zenocutuzumab arm "
-        "MF3178 (5O4O, pure Domain III 429 Å²), duligotuzumab (3P11), barecetamab (7D85), lumretuzumab (4LEO), elgemtumab (4P59 Dom II+IV), "
-        "and CDX-3379 (5CUS burying R475). (B) External crystallographic lattice packing burial (−797 to −3,526 Å² on X-ray crystals) "
-        "versus exact 0.0 Å² (0 mates) across single-particle cryo-EM structures. (C) Intracellular pseudokinase resolved-NZ surface lysines "
-        "(BioAssembly-1 SC SASA ≥ 40 Å²) within 10–25 Å and ≤ 30 Å of the exit vector across 6OP9 bosutinib (K706 at 8.94 Å, K692/K728 "
-        "in 10–25 Å), 3KEX (7 in 10–25 Å), and EGFR-bound asymmetric heterodimer 4RIW (6 in 10–25 Å)."
+        "(excluding covalent N-glycans), contrasting cryo-EM HER2–HER3–NRG1β (7MN5 2,357 Å² vs. HER2-S310F 7MN6 3,063 Å², +732 Å² "
+        "Domain II gain; matched HER2-S310F + trastuzumab 7MN8 3,033 Å²) against anti-HER3 Fabs including zenocutuzumab arm MF3178 "
+        "(5O4O, pure Domain III 429 Å²), TK-huA3 on Fab-bound chain C1 (9I1Q, 882 Å², 92.3% Domain II), duligotuzumab (3P11), "
+        "barecetamab (7D85), lumretuzumab (4LEO), elgemtumab (4P59 Dom II+IV), DB-1310/Hu3F8 (8YRY), and CDX-3379 (5CUS burying R475). "
+        "(B) External crystallographic lattice packing burial (−1,424 to −3,526 Å² across all nine X-ray ECD crystals) versus exact "
+        "0.0 Å² (0 mates) across cryo-EM structures. (C) Intracellular pseudokinase resolved-NZ surface lysines (BioAssembly-1 sidechain "
+        "SASA ≥ 40 Å²) within 10–25 Å and ≤ 30 Å of the exit anchor across 6OP9 bosutinib (NBI anchor; K706 at 8.94 Å, K692/K728 in "
+        "10–25 Å; K694/K717/K824 NZ disordered), 3KEX (AMP-PNP O3′ anchor; 7 in 10–25 Å), and EGFR-bound 4RIW (O3′ anchor; 6 in 10–25 Å)."
     ),
     "figures/fig5_erbb3_protac_design.png": (
         "Figure 5. ERBB3 Pseudokinase Physicochemical Trade-Off and Six RDKit-Validated Computational PROTAC Blueprints. (A) AbbVie "
-        "Multi-Parameter Score (MPS) versus TPSA (Å²) across eight clinical/tool inhibitors (MPS 11.38–18.93), published covalent Cys721 "
-        "adamantane hydrophobic-tag degrader TX2-121-1 (cLogP 7.38, TPSA 140.3 Å², MPS 20.34), reversible 6OP9 bosutinib PROTACs "
-        "(ERBB3-DEG-1..3, MPS 24.02–32.34), and covalent Cys721 PROTACs (ERBB3-DEG-4..6, MPS 20.94–29.27, reducing cLogP by 1.74–1.79 "
-        "units versus TX2-121-1 while exceeding oral bRo5 MPS ≤ 15). (B) Single-pass uniform-scale (fixedBondLength = 27.0 px, 0.035% "
-        "bond-length variance, fixedFontSize = 42 px, inline CIP labels disabled, min border clearance 81.6 cpx) rdCoordGen 2D structures "
-        "with crisp black heteroatoms over pastel atom-only warhead (blue reversible 6OP9 bosutinib / teal covalent Cys721 TX2 core) and "
-        "E3 recruiter (amber C4-(<em>S</em>)-lenalidomide / violet (<em>S</em>,2<em>S</em>,4<em>R</em>)-VH032) highlights (16/16 RDKit unit "
-        "tests passed; 0 PAINS, 0 unassigned stereocenters, 0 bond crossings)."
+        "Multi-Parameter Score (MPS, using manual basic-amine pKa estimates 7.6–8.0) versus TPSA (Å²) across eight clinical/tool "
+        "inhibitors (MPS 11.38–18.93), published covalent Cys721 adamantane hydrophobic-tag degrader TX2-121-1 (cLogP 7.38, TPSA "
+        "140.3 Å², MPS 20.34), reversible 6OP9 bosutinib PROTACs (ERBB3-DEG-1..3, MPS 24.02–32.34), and covalent Cys721 PROTACs "
+        "(ERBB3-DEG-4..6, MPS 20.94–29.27, lowering cLogP by 1.74–1.79 units versus TX2-121-1 while exceeding oral bRo5 MPS ≤ 15). "
+        "(B) Single-pass uniform-scale 2D structures (0.44% post-draw bond-length variance, zero heteroatom glyph overlaps, crisp black "
+        "heteroatoms, inline CIP labels disabled) with pastel atom-only warhead (blue reversible 6OP9 bosutinib / teal covalent Cys721 "
+        "TX2 core) and E3 recruiter (amber C4-(<em>S</em>)-lenalidomide or C4-(<em>S</em>)-4-oxy-lenalidomide / violet "
+        "(<em>S</em>,2<em>S</em>,4<em>R</em>)-VH032) highlights (16/16 RDKit unit tests passed; 0 PAINS, 0 unassigned stereocenters on "
+        "ERBB3-DEG-1..6, 0 bond crossings)."
     ),
 }
 
@@ -167,9 +171,15 @@ def apply_text_node_transforms(html: str) -> str:
             r'<span class="ci-nowrap">\1&nbsp;×&nbsp;10\2</span>',
             tok,
         )
+        # Lock InChIKeys so they never split mid-identifier in body prose
+        tok = re.sub(
+            r"\b([A-Z]{14}-[A-Z]{10}-[A-Z])\b",
+            lambda m: '<span class="ci-nowrap">' + m.group(1).replace("-", "&#8209;") + "</span>",
+            tok,
+        )
         # Lock short identifiers that should never wrap mid-hyphen
         tok = re.sub(
-            r"\b(PT-8CE6ah|PT-3doOpy|PT-iW8GZP|PT-cqv92I|SK-BR-3|BT-474|MDA-MB-361|OCUB-M|NCC-CCS1B-C1|PC-9|KATO-II|HER3-DXd|T-DXd|BL-B01D1|MCLA-128|TX1-85-1|TX2-121-1|ERBB3-DEG-[0-9.\-–]+|CDX-3379|NF1-KO)\b",
+            r"\b(PT-8CE6ah|PT-3doOpy|PT-iW8GZP|PT-cqv92I|SK-BR-3|BT-474|MDA-MB-361|OCUB-M|NCC-CCS1B-C1|PC-9|KATO-II|HER3-DXd|T-DXd|BL-B01D1|MCLA-128|TX1-85-1|TX2-121-1|ERBB3-DEG-[0-9.\-–]+|CDX-3379|NF1-KO|DB-1310|TK-huA3|HCC-95|JHH-4)\b",
             lambda m: '<span class="ci-nowrap">' + m.group(1).replace("-", "&#8209;") + "</span>",
             tok,
         )
@@ -353,36 +363,40 @@ table.tbl-1 th:nth-child(8) { width: 20.5%; }
 table.tbl-1 td:nth-child(n+3):nth-child(-n+7) { text-align: center; }
 
 /* Table 2: GEO + CellGemma 5 cols */
-table.tbl-2 th:nth-child(1) { width: 15.5%; }
-table.tbl-2 th:nth-child(2) { width: 23.0%; }
-table.tbl-2 th:nth-child(3) { width: 9.0%; text-align: center; }
-table.tbl-2 th:nth-child(4) { width: 13.0%; text-align: center; }
-table.tbl-2 th:nth-child(5) { width: 39.5%; }
-table.tbl-2 td:nth-child(3), table.tbl-2 td:nth-child(4) { text-align: center; }
+table.tbl-2 th:nth-child(1) { width: 14.5%; }
+table.tbl-2 th:nth-child(2) { width: 22.0%; }
+table.tbl-2 th:nth-child(3) { width: 8.5%; text-align: center; }
+table.tbl-2 th:nth-child(4) { width: 18.5%; text-align: right; padding-right: 5.5pt; }
+table.tbl-2 th:nth-child(5) { width: 36.5%; padding-left: 4.5pt; }
+table.tbl-2 td:nth-child(3) { text-align: center; }
+table.tbl-2 td:nth-child(4) { text-align: right; padding-right: 5.5pt; }
+table.tbl-2 td:nth-child(5) { padding-left: 4.5pt; }
 
 /* Table 3: FAERS 7 cols */
 table.tbl-3 { font-size: 5.75pt; }
 table.tbl-3 th:nth-child(1) { width: 10.5%; }
 table.tbl-3 th:nth-child(2) { width: 16.5%; }
-table.tbl-3 th:nth-child(3) { width: 12.5%; }
-table.tbl-3 th:nth-child(4) { width: 11.5%; text-align: center; }
-table.tbl-3 th:nth-child(5) { width: 15.0%; text-align: center; }
-table.tbl-3 th:nth-child(6) { width: 9.5%; text-align: center; }
-table.tbl-3 th:nth-child(7) { width: 24.5%; }
+table.tbl-3 th:nth-child(3) { width: 11.5%; }
+table.tbl-3 th:nth-child(4) { width: 11.0%; text-align: center; }
+table.tbl-3 th:nth-child(5) { width: 14.5%; text-align: center; }
+table.tbl-3 th:nth-child(6) { width: 9.0%; text-align: center; }
+table.tbl-3 th:nth-child(7) { width: 27.0%; }
 table.tbl-3 td:nth-child(4), table.tbl-3 td:nth-child(5), table.tbl-3 td:nth-child(6) { text-align: center; }
 
 /* Table 4: 19-PDB Atlas 8 cols */
 table.tbl-4 { font-size: 5.65pt; }
-table.tbl-4 th, table.tbl-4 td { padding: 1.55pt 1.4pt; }
-table.tbl-4 th:nth-child(1) { width: 5.5%; }
-table.tbl-4 th:nth-child(2) { width: 18.5%; }
-table.tbl-4 th:nth-child(3) { width: 11.0%; text-align: center; }
-table.tbl-4 th:nth-child(4) { width: 10.0%; text-align: center; }
-table.tbl-4 th:nth-child(5) { width: 9.0%; text-align: center; }
-table.tbl-4 th:nth-child(6) { width: 22.0%; }
-table.tbl-4 th:nth-child(7) { width: 10.5%; text-align: center; }
+table.tbl-4 th, table.tbl-4 td { padding: 1.55pt 1.6pt; }
+table.tbl-4 th:nth-child(1) { width: 5.0%; }
+table.tbl-4 th:nth-child(2) { width: 18.0%; }
+table.tbl-4 th:nth-child(3) { width: 10.5%; text-align: center; }
+table.tbl-4 th:nth-child(4) { width: 9.5%; text-align: center; }
+table.tbl-4 th:nth-child(5) { width: 9.5%; text-align: right; padding-right: 5.0pt; }
+table.tbl-4 th:nth-child(6) { width: 24.5%; padding-left: 4.5pt; }
+table.tbl-4 th:nth-child(7) { width: 9.5%; text-align: center; }
 table.tbl-4 th:nth-child(8) { width: 13.5%; text-align: center; }
-table.tbl-4 td:nth-child(3), table.tbl-4 td:nth-child(4), table.tbl-4 td:nth-child(5), table.tbl-4 td:nth-child(7), table.tbl-4 td:nth-child(8) { text-align: center; }
+table.tbl-4 td:nth-child(3), table.tbl-4 td:nth-child(4), table.tbl-4 td:nth-child(7), table.tbl-4 td:nth-child(8) { text-align: center; }
+table.tbl-4 td:nth-child(5) { text-align: right; padding-right: 5.0pt; }
+table.tbl-4 td:nth-child(6) { padding-left: 4.5pt; }
 
 /* Table 5: RDKit TKIs & PROTACs 10 cols */
 table.tbl-5 { font-size: 5.65pt; line-height: 1.13; margin: 1.8pt 0 3.0pt 0; }

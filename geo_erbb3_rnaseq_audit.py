@@ -5,26 +5,28 @@ Uniformly reanalyzes 7 independent primary human bulk RNA-seq studies (11 primar
 within-batch paired vs Welch sensitivity audits) spanning HER2/EGFR TKIs, PI3Kalpha inhibition,
 genetic ERBB3 silencing, patritumab deruxtecan (HER3-DXd) ADC treatment in PDXs, and clinical
 paired HER2+ breast biopsies:
-  1. GSE304195 (PMID: 41490884, 2025; deposited linear DESeq2 normalized counts): HER2+ SK-BR-3
+  1. GSE304195 (PMID: 41490884, 2026; deposited linear DESeq2 normalized counts): HER2+ SK-BR-3
      breast cancer treated with lapatinib vs DMSO (n=3 vs 3; single log2(x+1), never double-logged).
-  2. GSE155341 (PMID: 34911733, Cancer Discov 2022; raw counts -> 100% full-library CPM):
-     4 independent HER2+ breast models (BT-474, EFM-192A, HCC1419, SK-BR-3) lapatinib
-     drug-tolerant persisters (DTP) vs parental (P); biological-model-collapsed paired (n=4, df=3)
-     primary + 8v8 Welch sensitivity.
-  3. GSE323366 (PMID: 41932441, 2026; raw featureCounts -> 100% full-library CPM): EGFR-mutant
-     NSCLC (PC-9, H1650) treated 36h with osimertinib vs DMSO AND erlotinib vs DMSO (replicate-
-     matched paired n=4 primary + Welch sensitivity, plus PC-9 and H1650 model-stratified deltas).
-  4. GSE207514 (PMID: 37044095, 2023; NCBI raw integer Entrez counts -> 100% full-library CPM
+  2. GSE155341 (PMID: 34911733, Cancer Discov 2022; depositor gene counts containing fractional
+     values -> 100% deposited-feature CPM): 4 independent HER2+ breast models (BT-474, EFM-192A,
+     HCC1419, SK-BR-3) lapatinib drug-tolerant persisters (DTP) vs parental (P); biological-model-
+     collapsed paired (n=4, df=3) primary + 8v8 Welch sensitivity.
+  3. GSE323366 (PMID: 41932441, 2026; depositor read-depth-normalized integer featureCounts ->
+     100% deposited-feature CPM): EGFR-mutant NSCLC (PC-9, H1650) treated 36h with osimertinib
+     vs time-zero (0h) DMSO AND erlotinib vs 0h DMSO (replicate-matched paired n=4 primary; note
+     36h treatment vs 0h baseline cannot separate time-in-culture from drug effects).
+  4. GSE207514 (PMID: 37044095, 2023; NCBI raw integer Entrez counts -> 100% deposited-feature CPM
      BEFORE Entrez->HGNC mapping): ER+/PIK3CA-mutant T47D breast cancer treated with PI3Kalpha
      inhibitor alpelisib (BYL719) vs vehicle in WT control (n=3 vs 3) and NF1-KO bypass (n=3 vs 3).
-  5. GSE189461 (PMID: 35249128, 2022; NCBI raw integer Entrez counts -> 100% full-library CPM
+  5. GSE189461 (PMID: 35249128, 2022; NCBI raw integer Entrez counts -> 100% deposited-feature CPM
      BEFORE Entrez->HGNC mapping): MET-amplified KATO-II gastric cancer with two independent
      shERBB3 hairpins (x322, x323) vs pLKO paired across 3 biological harvest dates (paired + Welch).
-  6. GSE307574 (PMID: 41272064, 2025; raw counts across 61,587 features -> 100% full-library CPM
+  6. GSE307574 (PMID: 41272064, 2025; raw counts across 61,587 features -> 100% deposited-feature CPM
      BEFORE gene filtering): 10 independent human breast cancer PDX models paired across Untreated
      (CNTL), 24h HER3-DXd (patritumab deruxtecan 3 mg/kg), and 7d HER3-DXd (paired n=10 each).
-  7. GSE161743 (PMID: 33980863, 2021; TBCRC 036 / LCCC1214 clinical raw counts -> 100% full-library
-     CPM): 13 paired HER2+ breast cancer patient biopsies post- vs pre-anti-HER2 therapy.
+  7. GSE161743 (PMID: 33980863, 2021; TBCRC 036 / LCCC1214 pre-upper-quartile Salmon fractional
+     transcript abundance estimates -> 100% deposited-feature CPM): 13 paired HER2+ breast cancer
+     patient biopsies post- vs pre-anti-HER2 therapy (pooled without response stratification).
 
 Separates genome-wide BH-FDR (fdr_q_global) from curated 42-gene pathway BH-FDR (fdr_q_panel).
 Empirically calibrates ALL 5 verbatim archived CellGemma runs in cellgemma_erbb3_predictions.json
@@ -126,7 +128,7 @@ def raw_counts_to_log2_cpm(
     raw_df: pd.DataFrame,
     id_map: dict[str, str] | None = None,
 ) -> pd.DataFrame:
-    """Compute log2(CPM + 1) using 100% raw library totals BEFORE gene-ID filtering/collapse."""
+    """Compute log2(CPM + 1) using sum of all deposited feature values per sample BEFORE gene-ID filtering/collapse."""
     num = raw_df.apply(pd.to_numeric, errors="coerce").fillna(0.0)
     lib_sizes = num.sum(axis=0).replace(0.0, np.nan)
     cpm = num.div(lib_sizes, axis=1) * 1e6
@@ -272,7 +274,7 @@ def main() -> None:
     contrasts: list[dict[str, Any]] = []
     de_tables: dict[str, pd.DataFrame] = {}
 
-    # 1. GSE304195 (PMID 41490884, 2025): SK-BR-3 Lapatinib vs DMSO (DESeq2 linear norm counts)
+    # 1. GSE304195 (PMID 41490884, 2026): SK-BR-3 Lapatinib vs DMSO (DESeq2 linear norm counts)
     df304 = pd.read_csv(CACHE_DIR / "GSE304195_SKBR3_DESeq2_normalized_counts.txt.gz", sep="\t", index_col=0)
     l2_304 = linear_norm_to_log2(df304)
     de_304 = run_de(l2_304, ["DL1", "DL2", "DL3"], ["D1", "D2", "D3"], paired=False)
@@ -281,18 +283,18 @@ def main() -> None:
         "contrast_id": "GSE304195_SKBR3_Lapatinib",
         "gse_id": "GSE304195",
         "pmid": "41490884",
-        "year": 2025,
+        "year": 2026,
         "model_system": "SK-BR-3 (HER2+ Breast)",
         "perturbation": "Lapatinib vs DMSO",
         "drug_class": "HER2/EGFR TKI",
-        "input_scale": "Deposited linear DESeq2 counts (single log2)",
+        "input_scale": "Deposited linear DESeq2 normalized counts (single log2)",
         "test_type": "Welch t-test (n=3 vs 3)",
         "n_treat": 3,
         "n_ctrl": 3,
         "is_primary": True,
     })
 
-    # 2. GSE155341 (PMID 34911733, 2022): 4 HER2+ breast lines Lapatinib DTP vs Parental (raw counts)
+    # 2. GSE155341 (PMID 34911733, 2022): 4 HER2+ breast lines Lapatinib DTP vs Parental (depositor counts)
     df155 = pd.read_csv(CACHE_DIR / "GSE155341_BREAST_DTP_RAW_COUNTS.txt.gz", sep="\t", index_col=0)
     l2_155 = raw_counts_to_log2_cpm(df155)
     # Collapse technical/biological replicate pairs within each of the 4 independent cell lines
@@ -311,7 +313,7 @@ def main() -> None:
         "model_system": "4 HER2+ Breast Lines (BT474/EFM192A/HCC1419/SKBR3)",
         "perturbation": "Lapatinib DTP vs Parental (model-collapsed paired)",
         "drug_class": "HER2/EGFR TKI (Persister)",
-        "input_scale": "Raw counts -> 100% full-library CPM",
+        "input_scale": "Depositor gene counts (contains fractional values) -> full-feature CPM",
         "test_type": "Paired t-test (n=4 models, df=3)",
         "n_treat": 4,
         "n_ctrl": 4,
@@ -332,14 +334,14 @@ def main() -> None:
         "model_system": "4 HER2+ Breast Lines (8 DTP vs 8 Parental)",
         "perturbation": "Lapatinib DTP vs Parental (replicate Welch sensitivity)",
         "drug_class": "HER2/EGFR TKI (Persister)",
-        "input_scale": "Raw counts -> 100% full-library CPM",
+        "input_scale": "Depositor gene counts (contains fractional values) -> full-feature CPM",
         "test_type": "Welch t-test sensitivity (n=8 vs 8)",
         "n_treat": 8,
         "n_ctrl": 8,
         "is_primary": False,
     })
 
-    # 3. GSE323366 (PMID 41932441, 2026): EGFR-mutant NSCLC (PC-9 & H1650) Osimertinib & Erlotinib 36h
+    # 3. GSE323366 (PMID 41932441, 2026): EGFR-mutant NSCLC (PC-9 & H1650) Osimertinib & Erlotinib 36h vs 0h DMSO
     df323 = pd.read_csv(CACHE_DIR / "GSE323366_gene_id_featureCounts.csv.gz").set_index("gene").drop(columns=["length"])
     l2_323 = raw_counts_to_log2_cpm(df323)
     de_323_osi = run_de(l2_323, ["S5", "S15", "S6", "S16"], ["S1", "S11", "S2", "S12"], paired=True)
@@ -350,9 +352,9 @@ def main() -> None:
         "pmid": "41932441",
         "year": 2026,
         "model_system": "PC-9 + H1650 (EGFR-mutant NSCLC)",
-        "perturbation": "Osimertinib 36h vs DMSO",
+        "perturbation": "Osimertinib 36h vs time-zero (0h) DMSO",
         "drug_class": "EGFR TKI (3rd-gen)",
-        "input_scale": "Raw featureCounts -> 100% full-library CPM",
+        "input_scale": "Depositor read-depth-normalized featureCounts -> full-feature CPM",
         "test_type": "Paired model-batch t-test (n=4 pairs)",
         "n_treat": 4,
         "n_ctrl": 4,
@@ -366,9 +368,9 @@ def main() -> None:
         "pmid": "41932441",
         "year": 2026,
         "model_system": "PC-9 + H1650 (EGFR-mutant NSCLC)",
-        "perturbation": "Erlotinib 36h vs DMSO",
+        "perturbation": "Erlotinib 36h vs time-zero (0h) DMSO",
         "drug_class": "EGFR TKI (1st-gen)",
-        "input_scale": "Raw featureCounts -> 100% full-library CPM",
+        "input_scale": "Depositor read-depth-normalized featureCounts -> full-feature CPM",
         "test_type": "Paired model-batch t-test (n=4 pairs)",
         "n_treat": 4,
         "n_ctrl": 4,
@@ -548,9 +550,9 @@ def main() -> None:
         "pmid": "33980863",
         "year": 2021,
         "model_system": "TBCRC 036 / LCCC1214 Paired Patient Biopsies (HER2+ Breast)",
-        "perturbation": "Post-HER2 Blockade (O) vs Pre-Treatment (R)",
+        "perturbation": "Post-HER2 Blockade (O) vs Pre-Treatment (R) (pooled pairs)",
         "drug_class": "Clinical Anti-HER2 Therapy (mAb/TKI)",
-        "input_scale": "Raw counts -> 100% full-library CPM",
+        "input_scale": "Salmon pre-UQ fractional transcript abundance estimates -> full-feature CPM",
         "test_type": "Paired patient t-test (n=13 patients)",
         "n_treat": 13,
         "n_ctrl": 13,
@@ -570,19 +572,6 @@ def main() -> None:
         d6_row = de.loc["DUSP6"] if "DUSP6" in de.index else None
         p21_row = de.loc["CDKN1A"] if "CDKN1A" in de.index else None
         epc_row = de.loc["EPCAM"] if "EPCAM" in de.index else None
-        meta_rows.append({
-            **c,
-            "n_expressed_genes": n_expr,
-            "n_degs_fdr05_global": n_fdr05,
-            "n_degs_fdr05_absfc1": n_fdr05_fc1,
-            "erbb3_log2fc": clean_zero(e3_row["log2fc"], 4) if e3_row is not None else None,
-            "erbb3_p_value": float(e3_row["p_value"]) if e3_row is not None and pd.notna(e3_row["p_value"]) else None,
-            "erbb3_fdr_q_global": float(e3_row["fdr_q_global"]) if e3_row is not None and pd.notna(e3_row["fdr_q_global"]) else None,
-            "dusp6_log2fc": clean_zero(d6_row["log2fc"], 4) if d6_row is not None else None,
-            "cdkn1a_log2fc": clean_zero(p21_row["log2fc"], 4) if p21_row is not None else None,
-            "epcam_log2fc": clean_zero(epc_row["log2fc"], 4) if epc_row is not None else None,
-        })
-
         # Panel BH-FDR separately across the 42 curated genes
         sub_p = []
         sub_idx = []
@@ -597,6 +586,23 @@ def main() -> None:
             _, qp, _, _ = multipletests([sub_p[i] for i in valid_mask], method="fdr_bh")
             for k, i in enumerate(valid_mask):
                 q_panel_map[sub_idx[i]] = float(qp[k])
+
+        meta_rows.append({
+            **c,
+            "n_expressed_genes": n_expr,
+            "n_degs_fdr05_global": n_fdr05,
+            "n_degs_fdr05_absfc1": n_fdr05_fc1,
+            "erbb3_log2fc": clean_zero(e3_row["log2fc"], 4) if e3_row is not None else None,
+            "erbb3_p_value": float(e3_row["p_value"]) if e3_row is not None and pd.notna(e3_row["p_value"]) else None,
+            "erbb3_fdr_q_panel": q_panel_map.get("ERBB3"),
+            "erbb3_fdr_q_global": float(e3_row["fdr_q_global"]) if e3_row is not None and pd.notna(e3_row["fdr_q_global"]) else None,
+            "dusp6_log2fc": clean_zero(d6_row["log2fc"], 4) if d6_row is not None else None,
+            "cdkn1a_log2fc": clean_zero(p21_row["log2fc"], 4) if p21_row is not None else None,
+            "cdkn1a_p_value": float(p21_row["p_value"]) if p21_row is not None and pd.notna(p21_row["p_value"]) else None,
+            "cdkn1a_fdr_q_panel": q_panel_map.get("CDKN1A"),
+            "cdkn1a_fdr_q_global": float(p21_row["fdr_q_global"]) if p21_row is not None and pd.notna(p21_row["fdr_q_global"]) else None,
+            "epcam_log2fc": clean_zero(epc_row["log2fc"], 4) if epc_row is not None else None,
+        })
 
         for g in CURATED_PANEL:
             if g not in de.index:

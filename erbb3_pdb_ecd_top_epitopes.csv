@@ -1,16 +1,16 @@
 pdb_id,complex_label,precursor_resnum,mature_resnum,ecd_domain,buried_sasa_a2
-6KBI,HER3 ECD N418Q Tethered,373,354,Domain_III,134.15
-6KBI,HER3 ECD N418Q Tethered,67,48,Domain_I,112.85
-6KBI,HER3 ECD N418Q Tethered,374,355,Domain_III,90.73
-6KBI,HER3 ECD N418Q Tethered,109,90,Domain_I,81.76
-6KBI,HER3 ECD N418Q Tethered,486,467,Domain_III,81.14
-6KBI,HER3 ECD N418Q Tethered,460,441,Domain_III,79.41
-6KBI,HER3 ECD N418Q Tethered,434,415,Domain_III,79.22
-6KBI,HER3 ECD N418Q Tethered,365,346,Domain_III,70.11
-6KBI,HER3 ECD N418Q Tethered,111,92,Domain_I,59.22
-6KBI,HER3 ECD N418Q Tethered,433,414,Domain_III,54.47
-6KBI,HER3 ECD N418Q Tethered,436,417,Domain_III,50.57
-6KBI,HER3 ECD N418Q Tethered,91,72,Domain_I,47.88
+6KBI,HER3 ECD N418Q Homodimer (A2),373,354,Domain_III,134.15
+6KBI,HER3 ECD N418Q Homodimer (A2),67,48,Domain_I,112.85
+6KBI,HER3 ECD N418Q Homodimer (A2),374,355,Domain_III,90.73
+6KBI,HER3 ECD N418Q Homodimer (A2),109,90,Domain_I,81.76
+6KBI,HER3 ECD N418Q Homodimer (A2),486,467,Domain_III,81.14
+6KBI,HER3 ECD N418Q Homodimer (A2),460,441,Domain_III,79.41
+6KBI,HER3 ECD N418Q Homodimer (A2),434,415,Domain_III,79.22
+6KBI,HER3 ECD N418Q Homodimer (A2),365,346,Domain_III,70.11
+6KBI,HER3 ECD N418Q Homodimer (A2),111,92,Domain_I,59.22
+6KBI,HER3 ECD N418Q Homodimer (A2),433,414,Domain_III,54.47
+6KBI,HER3 ECD N418Q Homodimer (A2),436,417,Domain_III,50.57
+6KBI,HER3 ECD N418Q Homodimer (A2),91,72,Domain_I,47.88
 7MN5,HER2-HER3-NRG1b Heterodimer (WT),373,354,Domain_III,134.79
 7MN5,HER2-HER3-NRG1b Heterodimer (WT),213,194,Domain_II,120.06
 7MN5,HER2-HER3-NRG1b Heterodimer (WT),298,279,Domain_II,81.82
@@ -35,18 +35,18 @@ pdb_id,complex_label,precursor_resnum,mature_resnum,ecd_domain,buried_sasa_a2
 7MN6,HER2(S310F)-HER3-NRG1b Heterodimer,365,346,Domain_III,71.42
 7MN6,HER2(S310F)-HER3-NRG1b Heterodimer,37,18,Domain_I,71.2
 7MN6,HER2(S310F)-HER3-NRG1b Heterodimer,303,284,Domain_II,65.35
-7MN8,HER2-HER3-NRG1b + Trastuzumab Fab,270,251,Domain_II,143.11
-7MN8,HER2-HER3-NRG1b + Trastuzumab Fab,268,249,Domain_II,131.75
-7MN8,HER2-HER3-NRG1b + Trastuzumab Fab,373,354,Domain_III,128.82
-7MN8,HER2-HER3-NRG1b + Trastuzumab Fab,267,248,Domain_II,114.02
-7MN8,HER2-HER3-NRG1b + Trastuzumab Fab,213,194,Domain_II,106.74
-7MN8,HER2-HER3-NRG1b + Trastuzumab Fab,265,246,Domain_II,87.26
-7MN8,HER2-HER3-NRG1b + Trastuzumab Fab,272,253,Domain_II,85.82
-7MN8,HER2-HER3-NRG1b + Trastuzumab Fab,303,284,Domain_II,74.48
-7MN8,HER2-HER3-NRG1b + Trastuzumab Fab,365,346,Domain_III,74.44
-7MN8,HER2-HER3-NRG1b + Trastuzumab Fab,298,279,Domain_II,72.92
-7MN8,HER2-HER3-NRG1b + Trastuzumab Fab,258,239,Domain_II,71.97
-7MN8,HER2-HER3-NRG1b + Trastuzumab Fab,37,18,Domain_I,70.44
+7MN8,HER2(S310F)-HER3-NRG1b + Trastuzumab Fab,270,251,Domain_II,143.11
+7MN8,HER2(S310F)-HER3-NRG1b + Trastuzumab Fab,268,249,Domain_II,131.75
+7MN8,HER2(S310F)-HER3-NRG1b + Trastuzumab Fab,373,354,Domain_III,128.82
+7MN8,HER2(S310F)-HER3-NRG1b + Trastuzumab Fab,267,248,Domain_II,114.02
+7MN8,HER2(S310F)-HER3-NRG1b + Trastuzumab Fab,213,194,Domain_II,106.74
+7MN8,HER2(S310F)-HER3-NRG1b + Trastuzumab Fab,265,246,Domain_II,87.26
+7MN8,HER2(S310F)-HER3-NRG1b + Trastuzumab Fab,272,253,Domain_II,85.82
+7MN8,HER2(S310F)-HER3-NRG1b + Trastuzumab Fab,303,284,Domain_II,74.48
+7MN8,HER2(S310F)-HER3-NRG1b + Trastuzumab Fab,365,346,Domain_III,74.44
+7MN8,HER2(S310F)-HER3-NRG1b + Trastuzumab Fab,298,279,Domain_II,72.92
+7MN8,HER2(S310F)-HER3-NRG1b + Trastuzumab Fab,258,239,Domain_II,71.97
+7MN8,HER2(S310F)-HER3-NRG1b + Trastuzumab Fab,37,18,Domain_I,70.44
 5O4O,HER3 ECD + Fab MF3178 (Zenocutuzumab Arm),426,407,Domain_III,154.18
 5O4O,HER3 ECD + Fab MF3178 (Zenocutuzumab Arm),425,406,Domain_III,85.82
 5O4O,HER3 ECD + Fab MF3178 (Zenocutuzumab Arm),433,414,Domain_III,38.63
@@ -115,27 +115,27 @@ pdb_id,complex_label,precursor_resnum,mature_resnum,ecd_domain,buried_sasa_a2
 7D85,HER3 Dom III + Barecetamab (ISU104) Fab,433,414,Domain_III,34.86
 7D85,HER3 Dom III + Barecetamab (ISU104) Fab,421,402,Domain_III,30.13
 7D85,HER3 Dom III + Barecetamab (ISU104) Fab,455,436,Domain_III,29.5
-8YRY,HER3 Dom I + Hu3F8 Fab (2025 Cryo-EM),132,113,Domain_I,106.56
-8YRY,HER3 Dom I + Hu3F8 Fab (2025 Cryo-EM),182,163,Domain_I,102.46
-8YRY,HER3 Dom I + Hu3F8 Fab (2025 Cryo-EM),181,162,Domain_I,98.64
-8YRY,HER3 Dom I + Hu3F8 Fab (2025 Cryo-EM),197,178,Domain_II,74.94
-8YRY,HER3 Dom I + Hu3F8 Fab (2025 Cryo-EM),71,52,Domain_I,70.4
-8YRY,HER3 Dom I + Hu3F8 Fab (2025 Cryo-EM),184,165,Domain_II,58.73
-8YRY,HER3 Dom I + Hu3F8 Fab (2025 Cryo-EM),129,110,Domain_I,56.22
-8YRY,HER3 Dom I + Hu3F8 Fab (2025 Cryo-EM),126,107,Domain_I,53.88
-8YRY,HER3 Dom I + Hu3F8 Fab (2025 Cryo-EM),128,109,Domain_I,53.79
-8YRY,HER3 Dom I + Hu3F8 Fab (2025 Cryo-EM),154,135,Domain_I,39.32
-8YRY,HER3 Dom I + Hu3F8 Fab (2025 Cryo-EM),153,134,Domain_I,38.43
-8YRY,HER3 Dom I + Hu3F8 Fab (2025 Cryo-EM),95,76,Domain_I,33.69
-9I1Q,HER3 ECD + TK-huA3 Fab (2025 X-ray),373,354,Domain_III,153.33
-9I1Q,HER3 ECD + TK-huA3 Fab (2025 X-ray),67,48,Domain_I,109.83
-9I1Q,HER3 ECD + TK-huA3 Fab (2025 X-ray),374,355,Domain_III,81.0
-9I1Q,HER3 ECD + TK-huA3 Fab (2025 X-ray),109,90,Domain_I,73.24
-9I1Q,HER3 ECD + TK-huA3 Fab (2025 X-ray),486,467,Domain_III,72.44
-9I1Q,HER3 ECD + TK-huA3 Fab (2025 X-ray),91,72,Domain_I,62.44
-9I1Q,HER3 ECD + TK-huA3 Fab (2025 X-ray),375,356,Domain_III,53.77
-9I1Q,HER3 ECD + TK-huA3 Fab (2025 X-ray),434,415,Domain_III,47.54
-9I1Q,HER3 ECD + TK-huA3 Fab (2025 X-ray),433,414,Domain_III,46.62
-9I1Q,HER3 ECD + TK-huA3 Fab (2025 X-ray),425,406,Domain_III,45.09
-9I1Q,HER3 ECD + TK-huA3 Fab (2025 X-ray),111,92,Domain_I,44.63
-9I1Q,HER3 ECD + TK-huA3 Fab (2025 X-ray),121,102,Domain_I,42.27
+8YRY,HER3 Dom I + Hu3F8 / DB-1310 Fab (2025 Cryo-EM),132,113,Domain_I,106.56
+8YRY,HER3 Dom I + Hu3F8 / DB-1310 Fab (2025 Cryo-EM),182,163,Domain_I,102.46
+8YRY,HER3 Dom I + Hu3F8 / DB-1310 Fab (2025 Cryo-EM),181,162,Domain_I,98.64
+8YRY,HER3 Dom I + Hu3F8 / DB-1310 Fab (2025 Cryo-EM),197,178,Domain_II,74.94
+8YRY,HER3 Dom I + Hu3F8 / DB-1310 Fab (2025 Cryo-EM),71,52,Domain_I,70.4
+8YRY,HER3 Dom I + Hu3F8 / DB-1310 Fab (2025 Cryo-EM),184,165,Domain_II,58.73
+8YRY,HER3 Dom I + Hu3F8 / DB-1310 Fab (2025 Cryo-EM),129,110,Domain_I,56.22
+8YRY,HER3 Dom I + Hu3F8 / DB-1310 Fab (2025 Cryo-EM),126,107,Domain_I,53.88
+8YRY,HER3 Dom I + Hu3F8 / DB-1310 Fab (2025 Cryo-EM),128,109,Domain_I,53.79
+8YRY,HER3 Dom I + Hu3F8 / DB-1310 Fab (2025 Cryo-EM),154,135,Domain_I,39.32
+8YRY,HER3 Dom I + Hu3F8 / DB-1310 Fab (2025 Cryo-EM),153,134,Domain_I,38.43
+8YRY,HER3 Dom I + Hu3F8 / DB-1310 Fab (2025 Cryo-EM),95,76,Domain_I,33.69
+9I1Q,"HER3 ECD + TK-huA3 Fab (2:1 A2B1C1, 2025 X-ray)",224,205,Domain_II,108.79
+9I1Q,"HER3 ECD + TK-huA3 Fab (2:1 A2B1C1, 2025 X-ray)",223,204,Domain_II,84.26
+9I1Q,"HER3 ECD + TK-huA3 Fab (2:1 A2B1C1, 2025 X-ray)",221,202,Domain_II,77.57
+9I1Q,"HER3 ECD + TK-huA3 Fab (2:1 A2B1C1, 2025 X-ray)",219,200,Domain_II,74.67
+9I1Q,"HER3 ECD + TK-huA3 Fab (2:1 A2B1C1, 2025 X-ray)",222,203,Domain_II,64.07
+9I1Q,"HER3 ECD + TK-huA3 Fab (2:1 A2B1C1, 2025 X-ray)",206,187,Domain_II,57.83
+9I1Q,"HER3 ECD + TK-huA3 Fab (2:1 A2B1C1, 2025 X-ray)",236,217,Domain_II,49.6
+9I1Q,"HER3 ECD + TK-huA3 Fab (2:1 A2B1C1, 2025 X-ray)",225,206,Domain_II,44.39
+9I1Q,"HER3 ECD + TK-huA3 Fab (2:1 A2B1C1, 2025 X-ray)",244,225,Domain_II,40.76
+9I1Q,"HER3 ECD + TK-huA3 Fab (2:1 A2B1C1, 2025 X-ray)",213,194,Domain_II,36.77
+9I1Q,"HER3 ECD + TK-huA3 Fab (2:1 A2B1C1, 2025 X-ray)",103,84,Domain_I,34.9
+9I1Q,"HER3 ECD + TK-huA3 Fab (2:1 A2B1C1, 2025 X-ray)",212,193,Domain_II,26.42

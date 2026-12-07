@@ -9,13 +9,17 @@ Methodology & Hardened Pharmacovigilance Safeguards:
        cases; retaining latest caseversion -> fda_dt -> primaryid).
      - Strict exclusion of ROLE_COD == 'DN' (Drug Not Administered).
      - Explicit INDI.indi_drug_seq == DRUG.drug_seq (Primary Suspect) linkage verification.
-  2. Strict per-(primaryid, PS drug_seq) competing-diagnosis exclusion:
+  2. Strict per-(primaryid, PS drug_seq) malignant-indication & allowlist purity:
      - Collects ALL INDI_PT terms linked to each qualifying PS drug sequence and rejects any
-       sequence carrying competing malignancies or non-malignant/procedural terms (allowing only
-       documented coding-only biomarker/unknown-indication exceptions).
-     - Verifies ZERO cross-cohort overlap between Breast_Restricted, NSCLC_Restricted, and
-       Pancreatic_Restricted strata, alongside Global_FAERS, Solid_Tumor_BG, and single-agent
-       Monotherapy sensitivity strata.
+       sequence carrying competing malignancies, non-malignant/unspecified breast lesions
+       (e.g., BREAST NEOPLASM, INTRADUCTAL PROLIFERATIVE BREAST LESION), procedural/therapy
+       co-terms (CHEMOTHERAPY, ADJUVANT THERAPY, NEOADJUVANT THERAPY), biomarker-only co-terms
+       (EGFR GENE MUTATION, HER2 POSITIVE), or unknown-indication co-terms — allowing ONLY
+       explicit metastatic-site / malignant-progression descriptors alongside the qualifying term.
+     - Verifies ZERO cross-cohort overlap across Breast_Restricted, Lung_NSCLC_Restricted, and
+       Pancreatic_Restricted strata (all three subsets of overarching Solid_Tumor_BG), plus
+       explicit NSCLC_Histology_Coded_Sens (requiring MedDRA NSCLC histology coding, excluding
+       NOS malignant lung neoplasm) and single-agent Monotherapy sensitivity strata.
   3. Honest sparse post-marketing surveillance of FDA-approved HER2xHER3 bispecific
      zenocutuzumab (BIZENGRI, Dec 2024 accelerated approval for NRG1+ NSCLC & PDAC) and
      investigational/expanded-access HER3 agents (patritumab deruxtecan / HER3-DXd / U3-1402 /
@@ -169,28 +173,38 @@ COMED_LIST = list(COMED_PATTERNS.keys())
 COMED_BIT = {c: (1 << i) for i, c in enumerate(COMED_LIST)}
 
 # ---------------------------------------------------------------------------
-# Unit-Tested Word-Bounded Indication Stratifiers (Zero Competing Diagnoses)
+# Unit-Tested Word-Bounded Malignant Indication Stratifiers (Zero Contamination)
 # ---------------------------------------------------------------------------
+# Strictly malignant breast indications (excludes unspecified BREAST NEOPLASM,
+# INTRADUCTAL PROLIFERATIVE BREAST LESION, and INTRADUCTAL PAPILLARY BREAST NEOPLASM)
 BREAST_INCLUDE_RE = re.compile(
-    r"\b(BREAST CANCER|BREAST CARCINOMA|BREAST NEOPLASM|INVASIVE DUCTAL BREAST|"
+    r"\b(BREAST CANCER|BREAST CARCINOMA|INVASIVE DUCTAL BREAST|"
     r"INVASIVE LOBULAR BREAST|DUCTAL ADENOCARCINOMA OF BREAST|INFLAMMATORY CARCINOMA OF BREAST|"
     r"TRIPLE NEGATIVE BREAST|HER2 POSITIVE BREAST|HER2-POSITIVE BREAST|"
     r"OESTROGEN RECEPTOR POSITIVE BREAST|ESTROGEN RECEPTOR POSITIVE BREAST|"
     r"METASTATIC BREAST CANCER|BREAST CANCER METASTATIC|BREAST CANCER STAGE|"
     r"BREAST CANCER RECURRENT|BREAST CANCER FEMALE|BREAST CANCER MALE|"
-    r"INVASIVE BREAST CARCINOMA|INTRADUCTAL PROLIFERATIVE BREAST LESION|PAGET'S DISEASE OF NIPPLE)\b"
+    r"INVASIVE BREAST CARCINOMA|PAGET'S DISEASE OF NIPPLE)\b"
 )
 BREAST_EXCLUDE_RE = re.compile(
     r"\b(BENIGN|FIBROADENOMA|MASTITIS|SCREENING|PROPHYLAXIS|BREAST PAIN|CANCER PAIN|"
+    r"PROLIFERATIVE BREAST LESION|PAPILLARY BREAST NEOPLASM|"
     r"LUNG|PANCREA|GASTRIC|STOMACH|COLORECTAL|COLON|RECTAL|PROSTATE|OVARIAN|"
     r"LEUKAEMIA|LEUKEMIA|LYMPHOMA|MYELOMA|MELANOMA|RENAL|BLADDER|HEPATOCELLULAR)\b"
 )
 
+# Primary malignant lung/NSCLC (excludes SCLC, mesothelioma, pulmonary metastases; includes NOS malignant lung carcinoma)
 NSCLC_INCLUDE_RE = re.compile(
     r"\b(NON-SMALL CELL LUNG CANCER|NON SMALL CELL LUNG CANCER|NSCLC|"
-    r"LUNG ADENOCARCINOMA|SQUAMOUS CELL CARCINOMA OF LUNG|LARGE CELL LUNG CARCINOMA|"
+    r"LUNG ADENOCARCINOMA|SQUAMOUS CELL CARCINOMA OF LUNG|LARGE CELL LUNG CARCINOMA|LARGE CELL LUNG CANCER|"
     r"ADENOSQUAMOUS CELL LUNG|BRONCHIOALVEOLAR CARCINOMA|LUNG NEOPLASM MALIGNANT|"
     r"LUNG CANCER|BRONCHOGENIC CARCINOMA)\b"
+)
+# Strict histology-coded NSCLC sensitivity (excludes NOS LUNG NEOPLASM MALIGNANT & LUNG CANCER METASTATIC)
+NSCLC_HIST_INCLUDE_RE = re.compile(
+    r"\b(NON-SMALL CELL LUNG CANCER|NON SMALL CELL LUNG CANCER|NSCLC|"
+    r"LUNG ADENOCARCINOMA|SQUAMOUS CELL CARCINOMA OF LUNG|LARGE CELL LUNG CARCINOMA|LARGE CELL LUNG CANCER|"
+    r"ADENOSQUAMOUS CELL LUNG|BRONCHIOALVEOLAR CARCINOMA)\b"
 )
 NSCLC_EXCLUDE_RE = re.compile(
     r"(?<!NON-)(?<!NON )\bSMALL CELL LUNG\b|\b(SCLC|MESOTHELIOMA|BENIGN|SCREENING|PROPHYLAXIS|"
@@ -221,14 +235,10 @@ SOLID_EXCLUDE_RE = re.compile(
     r"CANCER PAIN|CANCER SURGERY|TUMOUR PAIN|TUMOR PAIN|TUMOUR LYSIS|TUMOR LYSIS)\b"
 )
 
-# Coding-only biomarker/staging/unknown-indication exceptions that do NOT constitute a competing diagnosis
-CODING_ONLY_EXCEPTIONS = {
-    "PRODUCT USED FOR UNKNOWN INDICATION",
-    "HER2 POSITIVE",
-    "HUMAN EPIDERMAL GROWTH FACTOR RECEPTOR 2 POSITIVE",
-    "EGFR GENE MUTATION",
-    "EPIDERMAL GROWTH FACTOR RECEPTOR GENE MUTATION",
-    "NRG1 GENE REARRANGEMENT",
+# Strict metastatic-site / generic-malignancy co-term allowlist on qualifying PS sequences.
+# Explicitly REJECTS procedural/therapy terms (CHEMOTHERAPY, ADJUVANT/NEOADJUVANT THERAPY),
+# biomarker-only co-terms (EGFR GENE MUTATION, HER2 POSITIVE), and UNKNOWN INDICATION!
+METASTATIC_SITE_ALLOWLIST = {
     "NEOPLASM MALIGNANT",
     "SOLID TUMOUR",
     "SOLID TUMOR",
@@ -241,39 +251,59 @@ CODING_ONLY_EXCEPTIONS = {
     "METASTASES TO LYMPH NODES",
     "METASTASES TO BRAIN",
     "METASTASES TO PLEURA",
+}
+
+FORBIDDEN_COTERM_GUARD = {
+    "BREAST NEOPLASM",
+    "INTRADUCTAL PROLIFERATIVE BREAST LESION",
+    "INTRADUCTAL PAPILLARY BREAST NEOPLASM",
+    "CHEMOTHERAPY",
     "ADJUVANT THERAPY",
     "NEOADJUVANT THERAPY",
     "ANTINEOPLASTIC THERAPY",
-    "CHEMOTHERAPY",
     "MAINTENANCE THERAPY",
+    "EGFR GENE MUTATION",
+    "HER2 POSITIVE",
+    "PRODUCT USED FOR UNKNOWN INDICATION",
 }
 
 
-def classify_indi_term(ipt: str) -> tuple[bool, bool, bool, bool]:
-    """Return (is_solid, is_breast, is_nsclc, is_pdac)."""
+def classify_indi_term(ipt: str) -> tuple[bool, bool, bool, bool, bool]:
+    """Return (is_solid, is_breast, is_lung_nsclc, is_nsclc_hist, is_pdac)."""
     is_br = bool(BREAST_INCLUDE_RE.search(ipt) and not BREAST_EXCLUDE_RE.search(ipt))
     is_ns = bool(NSCLC_INCLUDE_RE.search(ipt) and not NSCLC_EXCLUDE_RE.search(ipt))
+    is_nh = bool(NSCLC_HIST_INCLUDE_RE.search(ipt) and not NSCLC_EXCLUDE_RE.search(ipt))
     is_pd = bool(PDAC_INCLUDE_RE.search(ipt) and not PDAC_EXCLUDE_RE.search(ipt))
     is_so = bool(is_br or is_ns or is_pd or (SOLID_INCLUDE_RE.search(ipt) and not SOLID_EXCLUDE_RE.search(ipt)))
-    return (is_so, is_br, is_ns, is_pd)
+    return (is_so, is_br, is_ns, is_nh, is_pd)
 
 
 def run_indication_unit_tests() -> None:
-    """Guard against cross-tumor, SCLC, pNET, hematologic, and non-malignant indication leaks."""
+    """Guard against non-malignant breast, NOS-vs-histology lung, procedural/biomarker co-terms, SCLC, pNET, and hematologic leaks."""
     for t in ["BREAST CANCER", "HER2 POSITIVE BREAST CANCER", "BREAST CANCER METASTATIC", "INVASIVE DUCTAL BREAST CARCINOMA"]:
-        s, b, n, p = classify_indi_term(t)
-        assert s and b and not n and not p, f"Breast failed on {t}"
-    for t in ["NON-SMALL CELL LUNG CANCER", "LUNG ADENOCARCINOMA", "SQUAMOUS CELL CARCINOMA OF LUNG", "LUNG CANCER"]:
-        s, b, n, p = classify_indi_term(t)
-        assert s and not b and n and not p, f"NSCLC failed on {t}"
+        s, b, n, nh, p = classify_indi_term(t)
+        assert s and b and not n and not nh and not p, f"Breast failed on {t}"
+    for t in ["NON-SMALL CELL LUNG CANCER", "LUNG ADENOCARCINOMA", "SQUAMOUS CELL CARCINOMA OF LUNG", "LARGE CELL LUNG CANCER"]:
+        s, b, n, nh, p = classify_indi_term(t)
+        assert s and not b and n and nh and not p, f"Histology NSCLC failed on {t}"
+    for t in ["LUNG NEOPLASM MALIGNANT", "LUNG CANCER METASTATIC"]:
+        s, b, n, nh, p = classify_indi_term(t)
+        assert s and not b and n and (not nh) and not p, f"NOS Lung separation failed on {t}"
     for t in ["PANCREATIC CARCINOMA", "PANCREATIC ADENOCARCINOMA", "PANCREATIC CARCINOMA METASTATIC"]:
-        s, b, n, p = classify_indi_term(t)
-        assert s and not b and not n and p, f"PDAC failed on {t}"
-    for t in ["SMALL CELL LUNG CANCER", "METASTASES TO LUNG", "PANCREATIC NEUROENDOCRINE TUMOUR", "PANCREATITIS", "BREAST FIBROADENOMA", "CANCER PAIN", "CHRONIC MYELOID LEUKAEMIA", "ACUTE MYELOID LEUKAEMIA", "PRODUCT USED FOR UNKNOWN INDICATION"]:
-        s, b, n, p = classify_indi_term(t)
-        assert not b and not n and not p, f"Negative control leaked on {t}: {(s, b, n, p)}"
+        s, b, n, nh, p = classify_indi_term(t)
+        assert s and not b and not n and not nh and p, f"PDAC failed on {t}"
+    for t in [
+        "BREAST NEOPLASM", "INTRADUCTAL PROLIFERATIVE BREAST LESION", "INTRADUCTAL PAPILLARY BREAST NEOPLASM",
+        "SMALL CELL LUNG CANCER", "METASTASES TO LUNG", "PANCREATIC NEUROENDOCRINE TUMOUR",
+        "PANCREATITIS", "BREAST FIBROADENOMA", "CANCER PAIN", "CHRONIC MYELOID LEUKAEMIA",
+        "ACUTE MYELOID LEUKAEMIA", "PRODUCT USED FOR UNKNOWN INDICATION",
+        "CHEMOTHERAPY", "ADJUVANT THERAPY", "NEOADJUVANT THERAPY", "EGFR GENE MUTATION",
+    ]:
+        s, b, n, nh, p = classify_indi_term(t)
+        assert not b and not n and not nh and not p, f"Negative control leaked on {t}: {(s, b, n, nh, p)}"
+        assert t not in METASTATIC_SITE_ALLOWLIST or t == "METASTASES TO LUNG", f"Forbidden co-term in allowlist: {t}"
     for t in ["CHRONIC MYELOID LEUKAEMIA", "ACUTE MYELOID LEUKAEMIA", "CANCER PAIN", "BENIGN PROSTATIC HYPERPLASIA"]:
-        s, _, _, _ = classify_indi_term(t)
+        s, _, _, _, _ = classify_indi_term(t)
         assert not s, f"Solid BG leaked on {t}"
 
 
@@ -387,45 +417,115 @@ def parse_faers_date(raw: str) -> tuple[dt.date, dt.date] | None:
     return None
 
 
-def classify_ther_overlap(
-    tki_intervals: list[tuple[dt.date | None, dt.date | None]],
-    comed_intervals: list[tuple[dt.date | None, dt.date | None]],
+def classify_ther_definite(
+    tki_intervals: list[tuple[dt.date | None, dt.date | None, dt.date | None, dt.date | None]],
+    comed_intervals: list[tuple[dt.date | None, dt.date | None, dt.date | None, dt.date | None]],
 ) -> str:
-    """4-state calendar-validated temporal overlap forensics across all multi-course THER intervals."""
+    """Strict conservative calendar-bound THER classification.
+
+    Each course tuple is (s_earliest, s_latest, e_earliest, e_latest).
+    An ordering (OVERLAPPING, PRIOR, or POST) is assigned ONLY if it holds for EVERY
+    valid calendar realization compatible with partial YYYY / YYYYMM dates and missing endpoints.
+    Mixed prior + post without overlap returns MIXED_PRIOR_POST (never defaulted to PRIOR).
+    """
+    if not tki_intervals or not comed_intervals:
+        return "UNKNOWN_OR_INDETERMINATE"
+    saw_prior = False
+    saw_post = False
+    for ts_lo, ts_hi, te_lo, te_hi in tki_intervals:
+        if ts_lo is None and te_lo is None:
+            continue
+        # Definite guaranteed active span [t_def_start, t_def_end] (if course active on >=1 day)
+        t_s_max = ts_hi if ts_hi is not None else te_hi
+        t_e_min = te_lo if te_lo is not None else ts_lo
+        for cs_lo, cs_hi, ce_lo, ce_hi in comed_intervals:
+            if cs_lo is None and ce_lo is None:
+                continue
+            c_s_max = cs_hi if cs_hi is not None else ce_hi
+            c_e_min = ce_lo if ce_lo is not None else cs_lo
+            # Guaranteed overlap across ALL compatible realizations:
+            # exists day x >= max(latest possible starts) and x <= min(earliest possible ends)
+            if t_s_max is not None and c_s_max is not None and t_e_min is not None and c_e_min is not None:
+                if max(t_s_max, c_s_max) <= min(t_e_min, c_e_min):
+                    return "DEFINITE_OVERLAP"
+            # Guaranteed strictly POST (comed started strictly after TKI definitely ended)
+            if te_hi is not None and cs_lo is not None and cs_lo > te_hi:
+                saw_post = True
+            # Guaranteed strictly PRIOR (TKI started strictly after comed definitely ended)
+            elif ce_hi is not None and ts_lo is not None and ts_lo > ce_hi:
+                saw_prior = True
+    if saw_prior and saw_post:
+        return "MIXED_PRIOR_POST"
+    if saw_prior:
+        return "DEFINITE_PRIOR"
+    if saw_post:
+        return "DEFINITE_POST"
+    return "UNKNOWN_OR_INDETERMINATE"
+
+
+def classify_ther_open_interval(
+    tki_intervals: list[tuple[dt.date | None, dt.date | None, dt.date | None, dt.date | None]],
+    comed_intervals: list[tuple[dt.date | None, dt.date | None, dt.date | None, dt.date | None]],
+) -> str:
+    """Permissive open-interval sensitivity THER classification (missing end treated as ongoing)."""
     if not tki_intervals or not comed_intervals:
         return "UNPARSABLE_OR_MISSING_DATES"
-    # Check if ANY pair overlaps
     has_evaluable = False
     saw_prior = False
     saw_post = False
-    for ts, te in tki_intervals:
-        for cs, ce in comed_intervals:
-            if ts is None and te is None:
+    for ts_lo, _, _, te_hi in tki_intervals:
+        for cs_lo, _, _, ce_hi in comed_intervals:
+            if ts_lo is None and te_hi is None:
                 continue
-            if cs is None and ce is None:
+            if cs_lo is None and ce_hi is None:
                 continue
-            # If both start dates present and either has open end (ongoing), conservative overlap if starts within window or intervals intersect
-            t_lo = ts if ts is not None else te
-            t_hi = te if te is not None else dt.date(2027, 12, 31)
-            c_lo = cs if cs is not None else ce
-            c_hi = ce if ce is not None else dt.date(2027, 12, 31)
+            t_lo = ts_lo if ts_lo is not None else te_hi
+            t_hi = te_hi if te_hi is not None else dt.date(2027, 12, 31)
+            c_lo = cs_lo if cs_lo is not None else ce_hi
+            c_hi = ce_hi if ce_hi is not None else dt.date(2027, 12, 31)
             if t_lo is None or c_lo is None:
                 continue
             has_evaluable = True
-            # Strict non-overlap requires definitive end date on the earlier course
-            if te is not None and c_lo > te:
+            if te_hi is not None and c_lo > te_hi:
                 saw_post = True
-            elif ce is not None and t_lo > ce:
+            elif ce_hi is not None and t_lo > ce_hi:
                 saw_prior = True
             elif t_lo <= c_hi and c_lo <= t_hi:
                 return "OVERLAPPING"
     if not has_evaluable:
         return "UNPARSABLE_OR_MISSING_DATES"
-    if saw_prior and not saw_post:
+    if saw_prior and saw_post:
+        return "MIXED_PRIOR_POST"
+    if saw_prior:
         return "NON_OVERLAPPING_PRIOR"
-    if saw_post and not saw_prior:
+    if saw_post:
         return "NON_OVERLAPPING_POST"
-    return "NON_OVERLAPPING_PRIOR"
+    return "UNPARSABLE_OR_MISSING_DATES"
+
+
+def run_ther_unit_tests() -> None:
+    """Verify strict partial-date & missing-endpoint THER boundary logic."""
+    # Partial-month TKI (202310..202312) vs complete comed (20231213..20231226) -> indeterminate under definite rule
+    s_t, e_t = parse_faers_date("202310"), parse_faers_date("202312")
+    s_c, e_c = parse_faers_date("20231213"), parse_faers_date("20231226")
+    iv_t = [(s_t[0], s_t[1], e_t[0], e_t[1])]
+    iv_c = [(s_c[0], s_c[1], e_c[0], e_c[1])]
+    assert classify_ther_definite(iv_t, iv_c) == "UNKNOWN_OR_INDETERMINATE"
+    assert classify_ther_open_interval(iv_t, iv_c) == "OVERLAPPING"
+    # End-date-only courses (None..20190904 vs None..20190905) -> indeterminate under definite rule
+    e1, e2 = parse_faers_date("20190904"), parse_faers_date("20190905")
+    assert classify_ther_definite([(None, None, e1[0], e1[1])], [(None, None, e2[0], e2[1])]) == "UNKNOWN_OR_INDETERMINATE"
+    # Open-ended statin (20180101..None) vs bounded TKI (20230501..20230510) -> indeterminate under definite rule
+    st_s = parse_faers_date("20180101")
+    tk_s, tk_e = parse_faers_date("20230501"), parse_faers_date("20230510")
+    assert classify_ther_definite([(tk_s[0], tk_s[1], tk_e[0], tk_e[1])], [(st_s[0], st_s[1], None, None)]) == "UNKNOWN_OR_INDETERMINATE"
+    # Exact complete-date overlap -> DEFINITE_OVERLAP
+    t1s, t1e = parse_faers_date("20231001"), parse_faers_date("20231231")
+    assert classify_ther_definite([(t1s[0], t1s[1], t1e[0], t1e[1])], iv_c) == "DEFINITE_OVERLAP"
+    # Mixed prior + post courses -> MIXED_PRIOR_POST (never silently PRIOR)
+    p1s, p1e = parse_faers_date("20230101"), parse_faers_date("20230201")
+    p2s, p2e = parse_faers_date("20230801"), parse_faers_date("20230901")
+    assert classify_ther_definite([(tk_s[0], tk_s[1], tk_e[0], tk_e[1])], [(p1s[0], p1s[1], p1e[0], p1e[1]), (p2s[0], p2s[1], p2e[0], p2e[1])]) == "MIXED_PRIOR_POST"
 
 
 def calc_2x2_stats(a: int, b: int, c: int, d: int) -> dict[str, Any]:
@@ -535,6 +635,7 @@ def audit_dailymed_labels() -> pd.DataFrame:
 
 def main() -> None:
     run_indication_unit_tests()
+    run_ther_unit_tests()
     label_df = audit_dailymed_labels()
     print(f"Verified {len(label_df)} verbatim 2025-2026 DailyMed FDA SPL XML labels.")
 
@@ -631,29 +732,39 @@ def main() -> None:
     ae_mask = np.zeros(n_cases, dtype=np.uint32)
     outc_mask = np.zeros(n_cases, dtype=np.uint8)  # bit0=DE, bit1=HO, bit2=LT
 
-    # Per-case indication flags (strict per-(primaryid, PS drug_seq) competing-diagnosis exclusion!)
+    # Per-case indication flags (strict per-(primaryid, PS drug_seq) malignant allowlist purity!)
     has_ps_solid = np.zeros(n_cases, dtype=np.bool_)
     has_ps_breast = np.zeros(n_cases, dtype=np.bool_)
     has_ps_nsclc = np.zeros(n_cases, dtype=np.bool_)
+    has_ps_nsclc_hist = np.zeros(n_cases, dtype=np.bool_)
     has_ps_pdac = np.zeros(n_cases, dtype=np.bool_)
+    has_ps_pdac_ductal = np.zeros(n_cases, dtype=np.bool_)
     has_ps_breast_competing_rej = np.zeros(n_cases, dtype=np.bool_)
     has_ps_nsclc_competing_rej = np.zeros(n_cases, dtype=np.bool_)
+    has_ps_nsclc_hist_competing_rej = np.zeros(n_cases, dtype=np.bool_)
     has_ps_pdac_competing_rej = np.zeros(n_cases, dtype=np.bool_)
 
     # Per-drug PS-linked strict indication bitmasks (INDI.indi_drug_seq == drug's own PS drug_seq)
     drug_ps_solid_mask = np.zeros(n_cases, dtype=np.uint16)
     drug_ps_breast_mask = np.zeros(n_cases, dtype=np.uint16)
     drug_ps_nsclc_mask = np.zeros(n_cases, dtype=np.uint16)
+    drug_ps_nsclc_hist_mask = np.zeros(n_cases, dtype=np.uint16)
     drug_ps_pdac_mask = np.zeros(n_cases, dtype=np.uint16)
 
-    # Track drug sequences for THER temporal overlap forensics & sparse ERBB3 case inspection
+    # Track retained qualifying-sequence terms for automated zero-contamination audit
+    retained_br_terms: Counter[str] = Counter()
+    retained_ns_terms: Counter[str] = Counter()
+    retained_nh_terms: Counter[str] = Counter()
+    retained_pd_terms: Counter[str] = Counter()
+
+    # Track drug sequences for THER temporal overlap audit & sparse ERBB3 case inspection
     focal_ps_seqs: dict[tuple[int, str], set[str]] = defaultdict(set)
     comed_seqs_by_case: dict[int, dict[str, set[str]]] = defaultdict(lambda: defaultdict(set))
     sparse_erbb3_cases: dict[int, dict[str, Any]] = {}
     SPARSE_ERBB3_BITS = DRUG_BIT["zenocutuzumab"] | DRUG_BIT["patritumab_dxd"] | DRUG_BIT["izalontamab_bren"] | DRUG_BIT["seribantumab"]
 
     drug_cache: dict[str, tuple[int, int]] = {}
-    indi_cache: dict[str, tuple[bool, bool, bool, bool]] = {}
+    indi_cache: dict[str, tuple[bool, bool, bool, bool, bool]] = {}
 
     def classify_drug(dtxt: str) -> tuple[int, int]:
         hit = drug_cache.get(dtxt)
@@ -675,7 +786,7 @@ def main() -> None:
         drug_cache[dtxt] = res
         return res
 
-    def classify_indi(ipt: str) -> tuple[bool, bool, bool, bool]:
+    def classify_indi(ipt: str) -> tuple[bool, bool, bool, bool, bool]:
         hit = indi_cache.get(ipt)
         if hit is not None:
             return hit
@@ -686,7 +797,7 @@ def main() -> None:
     # -----------------------------------------------------------------------
     # PASS 2: Stream DRUG, INDI (strict per-(pid, PS drug_seq) purity), REAC, OUTC, THER
     # -----------------------------------------------------------------------
-    ther_intervals: dict[tuple[int, str], list[tuple[dt.date | None, dt.date | None]]] = defaultdict(list)
+    ther_intervals: dict[tuple[int, str], list[tuple[dt.date | None, dt.date | None, dt.date | None, dt.date | None]]] = defaultdict(list)
 
     for q, zp in zip_paths:
         with zipfile.ZipFile(zp, "r") as zf:
@@ -747,16 +858,20 @@ def main() -> None:
                                 comed_seqs_by_case[cidx][cname].add(seq)
             del q_case_comed_seqs
 
-            # Stream INDI: collect ALL INDI_PT terms per (cidx, PS drug_seq) to enforce strict zero-competing-diagnosis purity!
+            # Stream INDI: collect ALL INDI_PT terms per (cidx, PS drug_seq) to enforce strict allowlist purity!
             indi_mem = find_zip_member(zf, "INDI")
             if indi_mem:
                 q_seq_solid: dict[tuple[int, str], bool] = defaultdict(bool)
                 q_seq_br: dict[tuple[int, str], bool] = defaultdict(bool)
                 q_seq_ns: dict[tuple[int, str], bool] = defaultdict(bool)
+                q_seq_nh: dict[tuple[int, str], bool] = defaultdict(bool)
                 q_seq_pd: dict[tuple[int, str], bool] = defaultdict(bool)
+                q_seq_pd_duc: dict[tuple[int, str], bool] = defaultdict(bool)
                 q_seq_non_br: dict[tuple[int, str], bool] = defaultdict(bool)
                 q_seq_non_ns: dict[tuple[int, str], bool] = defaultdict(bool)
+                q_seq_non_nh: dict[tuple[int, str], bool] = defaultdict(bool)
                 q_seq_non_pd: dict[tuple[int, str], bool] = defaultdict(bool)
+                q_seq_terms: dict[tuple[int, str], set[str]] = defaultdict(set)
                 with zf.open(indi_mem) as f:
                     hdr = f.readline().decode("utf-8", errors="replace").strip().lower().split("$")
                     i_pid = hdr.index("primaryid")
@@ -778,27 +893,36 @@ def main() -> None:
                             sparse_erbb3_cases[cidx]["indis"].append(ipt)
                         if iseq not in q_ps_seqs.get(cidx, ()):
                             continue
-                        is_so, is_br, is_ns, is_pd = classify_indi(ipt)
+                        is_so, is_br, is_ns, is_nh, is_pd = classify_indi(ipt)
                         key_cs = (cidx, iseq)
+                        if is_br or is_ns or is_pd or ipt in FORBIDDEN_COTERM_GUARD:
+                            q_seq_terms[key_cs].add(ipt)
                         if is_so:
                             q_seq_solid[key_cs] = True
                         if is_br:
                             q_seq_br[key_cs] = True
-                        elif ipt not in CODING_ONLY_EXCEPTIONS:
+                        elif ipt not in METASTATIC_SITE_ALLOWLIST:
                             q_seq_non_br[key_cs] = True
                         if is_ns:
                             q_seq_ns[key_cs] = True
-                        elif ipt not in CODING_ONLY_EXCEPTIONS:
+                        elif ipt not in METASTATIC_SITE_ALLOWLIST:
                             q_seq_non_ns[key_cs] = True
+                        if is_nh:
+                            q_seq_nh[key_cs] = True
+                        elif not is_ns and ipt not in METASTATIC_SITE_ALLOWLIST:
+                            q_seq_non_nh[key_cs] = True
                         if is_pd:
                             q_seq_pd[key_cs] = True
-                        elif ipt not in CODING_ONLY_EXCEPTIONS:
+                            if "DUCTAL ADENOCARCINOMA OF PANCREAS" in ipt:
+                                q_seq_pd_duc[key_cs] = True
+                        elif ipt not in METASTATIC_SITE_ALLOWLIST:
                             q_seq_non_pd[key_cs] = True
 
-                # Resolve strict per-(cidx, PS drug_seq) competing-diagnosis exclusion
+                # Resolve strict per-(cidx, PS drug_seq) allowlist exclusion
                 for key_cs in set(q_seq_solid.keys()) | set(q_seq_br.keys()) | set(q_seq_ns.keys()) | set(q_seq_pd.keys()):
                     cidx, iseq = key_cs
                     tb = q_drug_ps_seq_bits.get(key_cs, 0)
+                    terms_cs = q_seq_terms.get(key_cs, ())
                     if q_seq_solid.get(key_cs):
                         has_ps_solid[cidx] = True
                         if tb:
@@ -810,6 +934,8 @@ def main() -> None:
                             has_ps_breast[cidx] = True
                             if tb:
                                 drug_ps_breast_mask[cidx] |= tb
+                            for t in terms_cs:
+                                retained_br_terms[t] += 1
                     if q_seq_ns.get(key_cs):
                         if q_seq_non_ns.get(key_cs):
                             has_ps_nsclc_competing_rej[cidx] = True
@@ -817,13 +943,28 @@ def main() -> None:
                             has_ps_nsclc[cidx] = True
                             if tb:
                                 drug_ps_nsclc_mask[cidx] |= tb
+                            for t in terms_cs:
+                                retained_ns_terms[t] += 1
+                    if q_seq_nh.get(key_cs):
+                        if q_seq_non_nh.get(key_cs) or q_seq_non_ns.get(key_cs):
+                            has_ps_nsclc_hist_competing_rej[cidx] = True
+                        else:
+                            has_ps_nsclc_hist[cidx] = True
+                            if tb:
+                                drug_ps_nsclc_hist_mask[cidx] |= tb
+                            for t in terms_cs:
+                                retained_nh_terms[t] += 1
                     if q_seq_pd.get(key_cs):
                         if q_seq_non_pd.get(key_cs):
                             has_ps_pdac_competing_rej[cidx] = True
                         else:
                             has_ps_pdac[cidx] = True
+                            if q_seq_pd_duc.get(key_cs):
+                                has_ps_pdac_ductal[cidx] = True
                             if tb:
                                 drug_ps_pdac_mask[cidx] |= tb
+                            for t in terms_cs:
+                                retained_pd_terms[t] += 1
             del q_ps_seqs
             del q_drug_ps_seq_bits
 
@@ -896,26 +1037,34 @@ def main() -> None:
                             continue
                         sp = parse_faers_date(parts[i_sdt])
                         ep = parse_faers_date(parts[i_edt])
-                        s_lo = sp[0] if sp else None
-                        e_hi = ep[1] if ep else None
+                        s_lo, s_hi = (sp[0], sp[1]) if sp else (None, None)
+                        e_lo, e_hi = (ep[0], ep[1]) if ep else (None, None)
                         if s_lo is not None and e_hi is not None and e_hi < s_lo:
                             continue  # Reject inverted calendar dates
-                        ther_intervals[key].append((s_lo, e_hi))
+                        ther_intervals[key].append((s_lo, s_hi, e_lo, e_hi))
 
-    # Enforce strict ZERO cross-cohort overlap at the case level between Breast, NSCLC, and PDAC!
+    # Automated zero-contamination purity guard across all qualifying PS sequences
+    for cname_g, cdict in [("Breast", retained_br_terms), ("Lung_NSCLC", retained_ns_terms), ("NSCLC_Hist", retained_nh_terms), ("Pancreatic", retained_pd_terms)]:
+        bad_hits = {t: cnt for t, cnt in cdict.items() if t in FORBIDDEN_COTERM_GUARD}
+        assert not bad_hits, f"Indication purity violation in {cname_g}: {bad_hits}"
+
+    # Enforce strict ZERO cross-cohort overlap at the case level between Breast, Lung/NSCLC, and Pancreatic!
     multi_tumor = (has_ps_breast.astype(np.int8) + has_ps_nsclc.astype(np.int8) + has_ps_pdac.astype(np.int8)) > 1
     n_multi_tumor_purged = int(multi_tumor.sum())
     has_ps_breast_pure = has_ps_breast & (~multi_tumor)
     has_ps_nsclc_pure = has_ps_nsclc & (~multi_tumor)
+    has_ps_nsclc_hist_pure = has_ps_nsclc_hist & (~multi_tumor)
     has_ps_pdac_pure = has_ps_pdac & (~multi_tumor)
+    has_ps_pdac_ductal_pure = has_ps_pdac_ductal & has_ps_pdac_pure
     assert int((has_ps_breast_pure & has_ps_nsclc_pure).sum()) == 0
     assert int((has_ps_breast_pure & has_ps_pdac_pure).sum()) == 0
     assert int((has_ps_nsclc_pure & has_ps_pdac_pure).sum()) == 0
 
     print(
-        f"Clean cohorts (ZERO cross-cohort overlap; {n_multi_tumor_purged:,} multi-tumor cases purged): "
+        f"Clean malignant cohorts (0 contamination; ZERO cross-cohort overlap; {n_multi_tumor_purged:,} multi-tumor purged): "
         f"Solid_BG={int(has_ps_solid.sum()):,}, Breast_Pure={int(has_ps_breast_pure.sum()):,}, "
-        f"NSCLC_Pure={int(has_ps_nsclc_pure.sum()):,}, PDAC_Pure={int(has_ps_pdac_pure.sum()):,}"
+        f"Lung_NSCLC_Pure={int(has_ps_nsclc_pure.sum()):,} (Histology_Coded_NSCLC={int(has_ps_nsclc_hist_pure.sum()):,}), "
+        f"Pancreatic_Pure={int(has_ps_pdac_pure.sum()):,} (Ductal_Coded={int(has_ps_pdac_ductal_pure.sum()):,})"
     )
 
     # -----------------------------------------------------------------------
@@ -928,6 +1077,7 @@ def main() -> None:
         any_m = (any_drug_mask & bit) != 0
         br_m = ps_m & has_ps_breast_pure & ((drug_ps_breast_mask & bit) != 0)
         ns_m = ps_m & has_ps_nsclc_pure & ((drug_ps_nsclc_mask & bit) != 0)
+        nh_m = ps_m & has_ps_nsclc_hist_pure & ((drug_ps_nsclc_hist_mask & bit) != 0)
         pd_m = ps_m & has_ps_pdac_pure & ((drug_ps_pdac_mask & bit) != 0)
         so_m = ps_m & has_ps_solid & ((drug_ps_solid_mask & bit) != 0)
         mono_m = ps_m & (active_drug_count == 1)
@@ -939,7 +1089,8 @@ def main() -> None:
             "n_any_nondn_global": int(any_m.sum()),
             "n_ps_solid_bg": int(so_m.sum()),
             "n_ps_breast_pure": int(br_m.sum()),
-            "n_ps_nsclc_pure": int(ns_m.sum()),
+            "n_ps_lung_nsclc_pure": int(ns_m.sum()),
+            "n_ps_nsclc_hist_coded": int(nh_m.sum()),
             "n_ps_pdac_pure": int(pd_m.sum()),
             "n_ps_monotherapy": int(mono_m.sum()),
             "pct_female_known": round(100.0 * float(np.mean(sex_known == 1)), 1) if len(sex_known) else None,
@@ -963,15 +1114,16 @@ def main() -> None:
     (CACHE_DIR / "faers_erbb3_sparse_cases.json").write_text(json.dumps(sparse_summary, indent=2) + "\n", encoding="utf-8")
 
     # -----------------------------------------------------------------------
-    # 2. Within-Stratum Disproportionality Matrix (Global, Solid_BG, Breast_Pure, NSCLC_Pure, Breast_Mono, NSCLC_Mono)
+    # 2. Within-Stratum Disproportionality Matrix (incl. Histology-Coded NSCLC & Monotherapy sensitivities)
     # -----------------------------------------------------------------------
     strata_defs = [
         ("Global_FAERS", np.ones(n_cases, dtype=np.bool_), None, ["zenocutuzumab", "trastuzumab_dxd", "pertuzumab", "trastuzumab", "tucatinib", "lapatinib", "neratinib", "afatinib", "osimertinib"]),
         ("Solid_Tumor_BG", has_ps_solid, drug_ps_solid_mask, ["zenocutuzumab", "trastuzumab_dxd", "pertuzumab", "trastuzumab", "tucatinib", "lapatinib", "neratinib", "afatinib", "osimertinib"]),
         ("Breast_Restricted", has_ps_breast_pure, drug_ps_breast_mask, ["trastuzumab_dxd", "pertuzumab", "trastuzumab", "tucatinib", "lapatinib", "neratinib"]),
-        ("NSCLC_Restricted", has_ps_nsclc_pure, drug_ps_nsclc_mask, ["zenocutuzumab", "trastuzumab_dxd", "afatinib", "osimertinib"]),
+        ("Lung_NSCLC_Restricted", has_ps_nsclc_pure, drug_ps_nsclc_mask, ["zenocutuzumab", "trastuzumab_dxd", "afatinib", "osimertinib"]),
+        ("NSCLC_Histology_Coded_Sens", has_ps_nsclc_hist_pure, drug_ps_nsclc_hist_mask, ["zenocutuzumab", "trastuzumab_dxd", "afatinib", "osimertinib"]),
         ("Breast_Monotherapy_Sens", has_ps_breast_pure & (active_drug_count == 1), drug_ps_breast_mask, ["trastuzumab_dxd", "trastuzumab", "tucatinib", "lapatinib", "neratinib"]),
-        ("NSCLC_Monotherapy_Sens", has_ps_nsclc_pure & (active_drug_count == 1), drug_ps_nsclc_mask, ["zenocutuzumab", "trastuzumab_dxd", "afatinib", "osimertinib"]),
+        ("Lung_NSCLC_Monotherapy_Sens", has_ps_nsclc_pure & (active_drug_count == 1), drug_ps_nsclc_mask, ["zenocutuzumab", "trastuzumab_dxd", "afatinib", "osimertinib"]),
     ]
 
     disprop_rows: list[dict[str, Any]] = []
@@ -1024,10 +1176,14 @@ def main() -> None:
         ("Breast_Restricted", has_ps_breast_pure, drug_ps_breast_mask, "tucatinib", "lapatinib"),
         ("Breast_Restricted", has_ps_breast_pure, drug_ps_breast_mask, "neratinib", "tucatinib"),
         ("Breast_Restricted", has_ps_breast_pure, drug_ps_breast_mask, "lapatinib", "trastuzumab"),
-        # NSCLC modality contrasts (HER2-DXd vs EGFR TKIs vs afatinib)
-        ("NSCLC_Restricted", has_ps_nsclc_pure, drug_ps_nsclc_mask, "trastuzumab_dxd", "osimertinib"),
-        ("NSCLC_Restricted", has_ps_nsclc_pure, drug_ps_nsclc_mask, "trastuzumab_dxd", "afatinib"),
-        ("NSCLC_Restricted", has_ps_nsclc_pure, drug_ps_nsclc_mask, "osimertinib", "afatinib"),
+        # Lung/NSCLC primary modality contrasts
+        ("Lung_NSCLC_Restricted", has_ps_nsclc_pure, drug_ps_nsclc_mask, "trastuzumab_dxd", "osimertinib"),
+        ("Lung_NSCLC_Restricted", has_ps_nsclc_pure, drug_ps_nsclc_mask, "trastuzumab_dxd", "afatinib"),
+        ("Lung_NSCLC_Restricted", has_ps_nsclc_pure, drug_ps_nsclc_mask, "osimertinib", "afatinib"),
+        # Strict Histology-Coded NSCLC sensitivity contrasts (excluding NOS lung cancer)
+        ("NSCLC_Histology_Coded_Sens", has_ps_nsclc_hist_pure, drug_ps_nsclc_hist_mask, "trastuzumab_dxd", "osimertinib"),
+        ("NSCLC_Histology_Coded_Sens", has_ps_nsclc_hist_pure, drug_ps_nsclc_hist_mask, "trastuzumab_dxd", "afatinib"),
+        ("NSCLC_Histology_Coded_Sens", has_ps_nsclc_hist_pure, drug_ps_nsclc_hist_mask, "osimertinib", "afatinib"),
         # Solid Tumor BG zenocutuzumab vs trastuzumab_dxd & pertuzumab (exploratory sparse)
         ("Solid_Tumor_BG", has_ps_solid, drug_ps_solid_mask, "zenocutuzumab", "trastuzumab_dxd"),
         ("Solid_Tumor_BG", has_ps_solid, drug_ps_solid_mask, "trastuzumab_dxd", "osimertinib"),
@@ -1066,31 +1222,36 @@ def main() -> None:
     h2h_df.to_csv(BASE_DIR / "faers_erbb3_head_to_head.csv", index=False)
 
     # -----------------------------------------------------------------------
-    # 4. Mechanistic Co-Reporting DDIs + Calendar-Validated 4-State THER Overlap + Negative Controls
+    # 4. Mechanistic Co-Reporting Audit + Strict Definite & Open-Interval THER Overlap + Negative Controls
     # -----------------------------------------------------------------------
     ddi_specs = [
-        # (stratum, smask, dlink, drug, comed, ae, hypothesis_type)
-        ("NSCLC_Restricted", has_ps_nsclc_pure, drug_ps_nsclc_mask, "osimertinib", "QTc_Drug", "QTc_Prolongation_Torsades", "Mechanistic_PK_PD_DDI"),
-        ("NSCLC_Restricted", has_ps_nsclc_pure, drug_ps_nsclc_mask, "osimertinib", "CYP3A4_Inhib", "ILD_Pneumonitis", "Mechanistic_PK_DDI"),
-        ("NSCLC_Restricted", has_ps_nsclc_pure, drug_ps_nsclc_mask, "osimertinib", "CYP3A4_Inhib", "Cardiotoxicity_LVEF_HF", "Mechanistic_PK_DDI"),
-        ("NSCLC_Restricted", has_ps_nsclc_pure, drug_ps_nsclc_mask, "osimertinib", "Statin_NegCtrl", "QTc_Prolongation_Torsades", "Negative_Control"),
-        ("NSCLC_Restricted", has_ps_nsclc_pure, drug_ps_nsclc_mask, "osimertinib", "Levothyroxine_NegCtrl", "QTc_Prolongation_Torsades", "Negative_Control"),
-        ("NSCLC_Restricted", has_ps_nsclc_pure, drug_ps_nsclc_mask, "osimertinib", "Statin_NegCtrl", "ILD_Pneumonitis", "Negative_Control"),
-        ("Breast_Restricted", has_ps_breast_pure, drug_ps_breast_mask, "tucatinib", "CYP3A4_Inhib", "Hepatotoxicity_DILI", "Mechanistic_PK_DDI"),
-        ("Breast_Restricted", has_ps_breast_pure, drug_ps_breast_mask, "tucatinib", "CYP2C8_Inhib", "Hepatotoxicity_DILI", "Mechanistic_PK_DDI"),
-        ("Breast_Restricted", has_ps_breast_pure, drug_ps_breast_mask, "tucatinib", "Statin_NegCtrl", "Hepatotoxicity_DILI", "Negative_Control"),
-        ("Breast_Restricted", has_ps_breast_pure, drug_ps_breast_mask, "tucatinib", "Levothyroxine_NegCtrl", "Hepatotoxicity_DILI", "Negative_Control"),
-        ("Breast_Restricted", has_ps_breast_pure, drug_ps_breast_mask, "lapatinib", "CYP3A4_Inhib", "Hepatotoxicity_DILI", "Mechanistic_PK_DDI"),
-        ("Breast_Restricted", has_ps_breast_pure, drug_ps_breast_mask, "lapatinib", "Acid_Suppressant_PPI", "Disease_Progression_Failure", "Mechanistic_pH_Absorption_DDI"),
-        ("Breast_Restricted", has_ps_breast_pure, drug_ps_breast_mask, "neratinib", "Acid_Suppressant_PPI", "Disease_Progression_Failure", "Mechanistic_pH_Absorption_DDI"),
-        ("Breast_Restricted", has_ps_breast_pure, drug_ps_breast_mask, "neratinib", "Levothyroxine_NegCtrl", "Disease_Progression_Failure", "Negative_Control"),
-        ("Breast_Restricted", has_ps_breast_pure, drug_ps_breast_mask, "trastuzumab_dxd", "CYP3A4_Inhib", "ILD_Pneumonitis", "Mechanistic_PK_DDI"),
-        ("Breast_Restricted", has_ps_breast_pure, drug_ps_breast_mask, "trastuzumab_dxd", "Statin_NegCtrl", "ILD_Pneumonitis", "Negative_Control"),
-        ("Breast_Restricted", has_ps_breast_pure, drug_ps_breast_mask, "trastuzumab_dxd", "Levothyroxine_NegCtrl", "ILD_Pneumonitis", "Negative_Control"),
+        # (stratum, smask, dlink, drug, comed, ae, hypothesis_type, family)
+        ("Lung_NSCLC_Restricted", has_ps_nsclc_pure, drug_ps_nsclc_mask, "osimertinib", "QTc_Drug", "QTc_Prolongation_Torsades", "Mechanistic_PK_PD_DDI", "Primary"),
+        ("Lung_NSCLC_Restricted", has_ps_nsclc_pure, drug_ps_nsclc_mask, "osimertinib", "CYP3A4_Inhib", "ILD_Pneumonitis", "Mechanistic_PK_DDI", "Primary"),
+        ("Lung_NSCLC_Restricted", has_ps_nsclc_pure, drug_ps_nsclc_mask, "osimertinib", "CYP3A4_Inhib", "Cardiotoxicity_LVEF_HF", "Mechanistic_PK_DDI", "Primary"),
+        ("Lung_NSCLC_Restricted", has_ps_nsclc_pure, drug_ps_nsclc_mask, "osimertinib", "Statin_NegCtrl", "QTc_Prolongation_Torsades", "Negative_Control", "Primary"),
+        ("Lung_NSCLC_Restricted", has_ps_nsclc_pure, drug_ps_nsclc_mask, "osimertinib", "Levothyroxine_NegCtrl", "QTc_Prolongation_Torsades", "Negative_Control", "Primary"),
+        ("Lung_NSCLC_Restricted", has_ps_nsclc_pure, drug_ps_nsclc_mask, "osimertinib", "Statin_NegCtrl", "ILD_Pneumonitis", "Negative_Control", "Primary"),
+        ("Breast_Restricted", has_ps_breast_pure, drug_ps_breast_mask, "tucatinib", "CYP3A4_Inhib", "Hepatotoxicity_DILI", "Mechanistic_PK_DDI", "Primary"),
+        ("Breast_Restricted", has_ps_breast_pure, drug_ps_breast_mask, "tucatinib", "CYP2C8_Inhib", "Hepatotoxicity_DILI", "Mechanistic_PK_DDI", "Primary"),
+        ("Breast_Restricted", has_ps_breast_pure, drug_ps_breast_mask, "tucatinib", "Statin_NegCtrl", "Hepatotoxicity_DILI", "Negative_Control", "Primary"),
+        ("Breast_Restricted", has_ps_breast_pure, drug_ps_breast_mask, "tucatinib", "Levothyroxine_NegCtrl", "Hepatotoxicity_DILI", "Negative_Control", "Primary"),
+        ("Breast_Restricted", has_ps_breast_pure, drug_ps_breast_mask, "lapatinib", "CYP3A4_Inhib", "Hepatotoxicity_DILI", "Mechanistic_PK_DDI", "Primary"),
+        ("Breast_Restricted", has_ps_breast_pure, drug_ps_breast_mask, "lapatinib", "Acid_Suppressant_PPI", "Disease_Progression_Failure", "Mechanistic_pH_Absorption_DDI", "Primary"),
+        ("Breast_Restricted", has_ps_breast_pure, drug_ps_breast_mask, "neratinib", "Acid_Suppressant_PPI", "Disease_Progression_Failure", "Mechanistic_pH_Absorption_DDI", "Primary"),
+        ("Breast_Restricted", has_ps_breast_pure, drug_ps_breast_mask, "neratinib", "Levothyroxine_NegCtrl", "Disease_Progression_Failure", "Negative_Control", "Primary"),
+        ("Breast_Restricted", has_ps_breast_pure, drug_ps_breast_mask, "trastuzumab_dxd", "CYP3A4_Inhib", "ILD_Pneumonitis", "Mechanistic_PK_DDI", "Primary"),
+        ("Breast_Restricted", has_ps_breast_pure, drug_ps_breast_mask, "trastuzumab_dxd", "Statin_NegCtrl", "ILD_Pneumonitis", "Negative_Control", "Primary"),
+        ("Breast_Restricted", has_ps_breast_pure, drug_ps_breast_mask, "trastuzumab_dxd", "Levothyroxine_NegCtrl", "ILD_Pneumonitis", "Negative_Control", "Primary"),
+        # Strict Histology-Coded NSCLC sensitivity check for key osimertinib co-reporting pairs
+        ("NSCLC_Histology_Coded_Sens", has_ps_nsclc_hist_pure, drug_ps_nsclc_hist_mask, "osimertinib", "QTc_Drug", "QTc_Prolongation_Torsades", "Mechanistic_PK_PD_DDI", "Histology_Sens"),
+        ("NSCLC_Histology_Coded_Sens", has_ps_nsclc_hist_pure, drug_ps_nsclc_hist_mask, "osimertinib", "CYP3A4_Inhib", "ILD_Pneumonitis", "Mechanistic_PK_DDI", "Histology_Sens"),
+        ("NSCLC_Histology_Coded_Sens", has_ps_nsclc_hist_pure, drug_ps_nsclc_hist_mask, "osimertinib", "Statin_NegCtrl", "QTc_Prolongation_Torsades", "Negative_Control", "Histology_Sens"),
+        ("NSCLC_Histology_Coded_Sens", has_ps_nsclc_hist_pure, drug_ps_nsclc_hist_mask, "osimertinib", "Levothyroxine_NegCtrl", "QTc_Prolongation_Torsades", "Negative_Control", "Histology_Sens"),
     ]
 
     ddi_rows: list[dict[str, Any]] = []
-    for sname, smask, dlink, drug, comed, ae, htype in ddi_specs:
+    for sname, smask, dlink, drug, comed, ae, htype, fam in ddi_specs:
         dbit = DRUG_BIT[drug]
         cbit = COMED_BIT[comed]
         abit = AE_BIT[ae]
@@ -1105,8 +1266,10 @@ def main() -> None:
         dd = int(no_m.sum()) - c
         st = calc_2x2_stats(a, b, c, dd)
 
-        # 4-state calendar-validated THER overlap audit across all `a` co-exposed AE cases
-        t_counts = Counter()
+        # Dual THER overlap audit across all `a` co-exposed AE cases:
+        # (1) Strict conservative definite bounds + (2) Open-interval sensitivity
+        def_counts = Counter()
+        open_counts = Counter()
         for cidx in hit_idx:
             t_ivs = []
             for seq in focal_ps_seqs.get((int(cidx), drug), ()):
@@ -1114,11 +1277,19 @@ def main() -> None:
             c_ivs = []
             for seq in comed_seqs_by_case.get(int(cidx), {}).get(comed, ()):
                 c_ivs.extend(ther_intervals.get((int(cidx), seq), ()))
-            state = classify_ther_overlap(t_ivs, c_ivs)
-            t_counts[state] += 1
-        n_eval = t_counts["OVERLAPPING"] + t_counts["NON_OVERLAPPING_PRIOR"] + t_counts["NON_OVERLAPPING_POST"]
+            def_counts[classify_ther_definite(t_ivs, c_ivs)] += 1
+            open_counts[classify_ther_open_interval(t_ivs, c_ivs)] += 1
+        n_def_eval = (
+            def_counts["DEFINITE_OVERLAP"] + def_counts["DEFINITE_PRIOR"]
+            + def_counts["DEFINITE_POST"] + def_counts["MIXED_PRIOR_POST"]
+        )
+        n_open_eval = (
+            open_counts["OVERLAPPING"] + open_counts["NON_OVERLAPPING_PRIOR"]
+            + open_counts["NON_OVERLAPPING_POST"] + open_counts["MIXED_PRIOR_POST"]
+        )
         ddi_rows.append({
             "stratum": sname,
+            "hypothesis_family": fam,
             "drug": drug,
             "comed": comed,
             "ae_cluster": ae,
@@ -1128,15 +1299,24 @@ def main() -> None:
             "rate_coexposed_pct": round(100.0 * a / max(1, int(co_m.sum())), 2),
             "rate_unexposed_pct": round(100.0 * c / max(1, int(no_m.sum())), 2),
             **st,
-            "ther_evaluable": int(n_eval),
-            "ther_overlapping": int(t_counts["OVERLAPPING"]),
-            "ther_nonoverlap_prior": int(t_counts["NON_OVERLAPPING_PRIOR"]),
-            "ther_nonoverlap_post": int(t_counts["NON_OVERLAPPING_POST"]),
-            "ther_missing_dates": int(t_counts["UNPARSABLE_OR_MISSING_DATES"]),
+            "ther_def_evaluable": int(n_def_eval),
+            "ther_def_overlapping": int(def_counts["DEFINITE_OVERLAP"]),
+            "ther_def_prior": int(def_counts["DEFINITE_PRIOR"]),
+            "ther_def_post": int(def_counts["DEFINITE_POST"]),
+            "ther_def_mixed": int(def_counts["MIXED_PRIOR_POST"]),
+            "ther_def_unknown": int(def_counts["UNKNOWN_OR_INDETERMINATE"]),
+            "ther_open_evaluable": int(n_open_eval),
+            "ther_open_overlapping": int(open_counts["OVERLAPPING"]),
+            "ther_open_prior": int(open_counts["NON_OVERLAPPING_PRIOR"]),
+            "ther_open_post": int(open_counts["NON_OVERLAPPING_POST"]),
+            "ther_open_mixed": int(open_counts["MIXED_PRIOR_POST"]),
+            "ther_open_missing": int(open_counts["UNPARSABLE_OR_MISSING_DATES"]),
         })
     ddi_df = pd.DataFrame(ddi_rows)
-    _, q_ddi, _, _ = multipletests(ddi_df["fisher_p"].values, method="fdr_bh")
-    ddi_df["bh_fdr_q"] = q_ddi
+    ddi_df["bh_fdr_q"] = np.nan
+    for fam, idx in ddi_df.groupby("hypothesis_family").groups.items():
+        _, q_ddi, _, _ = multipletests(ddi_df.loc[idx, "fisher_p"].values, method="fdr_bh")
+        ddi_df.loc[idx, "bh_fdr_q"] = q_ddi
     ddi_df.to_csv(BASE_DIR / "faers_erbb3_ddi_summary.csv", index=False)
 
     # -----------------------------------------------------------------------
@@ -1160,26 +1340,30 @@ def main() -> None:
         "canonical_surviving_cases": n_cases,
         "solid_tumor_bg_n": int(has_ps_solid.sum()),
         "breast_pure_n": int(has_ps_breast_pure.sum()),
-        "nsclc_pure_n": int(has_ps_nsclc_pure.sum()),
+        "lung_nsclc_pure_n": int(has_ps_nsclc_pure.sum()),
+        "nsclc_histology_coded_n": int(has_ps_nsclc_hist_pure.sum()),
         "pdac_pure_n": int(has_ps_pdac_pure.sum()),
+        "pdac_ductal_coded_n": int(has_ps_pdac_ductal_pure.sum()),
         "breast_competing_seq_rejected": int(has_ps_breast_competing_rej.sum()),
-        "nsclc_competing_seq_rejected": int(has_ps_nsclc_competing_rej.sum()),
+        "lung_nsclc_competing_seq_rejected": int(has_ps_nsclc_competing_rej.sum()),
+        "nsclc_hist_competing_seq_rejected": int(has_ps_nsclc_hist_competing_rej.sum()),
         "pdac_competing_seq_rejected": int(has_ps_pdac_competing_rej.sum()),
         "multi_tumor_cases_purged": n_multi_tumor_purged,
         "zero_cross_cohort_overlap_verified": True,
+        "zero_forbidden_coterm_contamination_verified": True,
     }
     (CACHE_DIR / "faers_erbb3_audit_meta.json").write_text(json.dumps(meta, indent=2) + "\n", encoding="utf-8")
 
     print("\n=== Cohort Demographics (Canonical Deduplicated Cases) ===")
     print(demo_df.to_string(index=False))
-    print("\n=== Key Breast_Restricted Within-Cohort Disproportionality (ILD, Cardiotox, Hepatotox, Diarrhea, Cytopenia) ===")
+    print("\n=== Key Breast_Restricted Within-Cohort Disproportionality ===")
     bsub = disprop_df[(disprop_df["stratum"] == "Breast_Restricted") & (disprop_df["ae_cluster"].isin(["ILD_Pneumonitis", "Cardiotoxicity_LVEF_HF", "Hepatotoxicity_DILI", "Diarrhea_GI", "Cytopenia_Neutropenia", "Infusion_Related_Reaction"]))]
     print(bsub[["drug", "ae_cluster", "a", "ae_rate_pct", "ror", "ci95_lo", "ci95_hi", "bh_fdr_q"]].to_string(index=False))
-    print("\n=== Key NSCLC_Restricted Disproportionality ===")
-    nsub = disprop_df[(disprop_df["stratum"] == "NSCLC_Restricted") & (disprop_df["ae_cluster"].isin(["ILD_Pneumonitis", "Cardiotoxicity_LVEF_HF", "Hepatotoxicity_DILI", "Diarrhea_GI", "Cytopenia_Neutropenia", "QTc_Prolongation_Torsades", "Skin_Mucosal_Paronychia"]))]
-    print(nsub[["drug", "ae_cluster", "a", "ae_rate_pct", "ror", "ci95_lo", "ci95_hi", "bh_fdr_q"]].to_string(index=False))
-    print("\n=== DDI + 4-State THER Overlap + Negative Controls ===")
-    print(ddi_df[["stratum", "drug", "comed", "ae_cluster", "hypothesis_type", "a", "ror", "ci95_lo", "ci95_hi", "bh_fdr_q", "ther_overlapping", "ther_evaluable"]].to_string(index=False))
+    print("\n=== Key Lung_NSCLC_Restricted & Histology-Coded NSCLC Disproportionality ===")
+    nsub = disprop_df[(disprop_df["stratum"].isin(["Lung_NSCLC_Restricted", "NSCLC_Histology_Coded_Sens"])) & (disprop_df["ae_cluster"].isin(["ILD_Pneumonitis", "Cardiotoxicity_LVEF_HF", "Diarrhea_GI", "QTc_Prolongation_Torsades", "Skin_Mucosal_Paronychia"]))]
+    print(nsub[["stratum", "drug", "ae_cluster", "a", "ae_rate_pct", "ror", "ci95_lo", "ci95_hi", "bh_fdr_q"]].to_string(index=False))
+    print("\n=== Co-Reporting Audit + Definite vs Open-Interval THER Overlap ===")
+    print(ddi_df[["stratum", "drug", "comed", "ae_cluster", "a", "ror", "ci95_lo", "ci95_hi", "bh_fdr_q", "ther_def_overlapping", "ther_def_post", "ther_def_unknown", "ther_open_overlapping", "ther_open_evaluable"]].to_string(index=False))
 
 
 if __name__ == "__main__":

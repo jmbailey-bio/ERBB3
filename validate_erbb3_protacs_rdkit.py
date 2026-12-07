@@ -180,7 +180,8 @@ PARENT_WARHEAD_SMILES = {
 E3_FRAGS = {
     "CRBN_C4_S_lena_NH": "O=C1CC[C@H](N2Cc3c(cccc3C2=O)N[*])C(=O)N1",
     "CRBN_C4_S_lena_O":  "O=C1CC[C@H](N2Cc3c(cccc3C2=O)O[*])C(=O)N1",
-    "VHL_VH032":         "[*]C(=O)N[C@H](C(=O)N1C[C@H](O)C[C@H]1C(=O)NCc2ccc(cc2)c3scnc3C)C(C)(C)C",
+    # Terminate uniformly at the E3 recruiter amine N so linker_atoms counts exact span from warhead N to E3 N/O
+    "VHL_VH032":         "[*]N[C@H](C(=O)N1C[C@H](O)C[C@H]1C(=O)NCc2ccc(cc2)c3scnc3C)C(C)(C)C",
 }
 
 VH032_PUBCHEM_CID = "PubChem:77232228"
@@ -212,7 +213,7 @@ PROTAC_DESIGNS: list[dict[str, Any]] = [
         "warhead_mode": "Reversible_ATP",
         "e3_ligase": "VHL ((S,2S,4R)-VH032)",
         "crystal_anchor": "PDB 6OP9 DB8 NBI piperazine exit (10.94 A clearance at +6 A)",
-        "linker_desc": "6-CH2 heptanoyl-amide (reversible VHL pair; avoids IMiD neosubstrates)",
+        "linker_desc": "7-atom heptanoyl-amide (6 CH2 + C=O; reversible VHL pair; parenteral bRo5 solubility/permeability liability)",
         "smiles": "COc1cc(Nc2c(C#N)cnc3cc(OCCCN4CCN(CCCCCCC(=O)N[C@H](C(=O)N5C[C@H](O)C[C@H]5C(=O)NCc5ccc(-c6scnc6C)cc5)C(C)(C)C)CC4)c(OC)cc23)c(Cl)cc1Cl",
         "max_basic_pka_est": 7.6,
         "basn_ph74": 1,
@@ -251,7 +252,7 @@ PROTAC_DESIGNS: list[dict[str, Any]] = [
         "warhead_mode": "Covalent_Cys721",
         "e3_ligase": "VHL ((S,2S,4R)-VH032)",
         "crystal_anchor": "TX2-121-1 N4-piperidine exit (modeled by 6OP9 analogy; no TX1-85-1 crystal)",
-        "linker_desc": "6-CH2 heptanoyl-amide (covalent Cys721 + non-IMiD VHL arm)",
+        "linker_desc": "7-atom heptanoyl-amide (6 CH2 + C=O; covalent Cys721 + non-IMiD VHL; extreme TPSA/cLogP liability)",
         "smiles": "C=CC(=O)Nc1cc(-c2nn(C3CCN(CCCCCCC(=O)N[C@H](C(=O)N4C[C@H](O)C[C@H]4C(=O)NCc4ccc(-c5scnc5C)cc4)C(C)(C)C)CC3)c3ncnc(N)c23)ccc1Oc1ccccc1",
         "max_basic_pka_est": 7.8,
         "basn_ph74": 1,
@@ -478,6 +479,8 @@ def compute_row(spec: dict[str, Any], is_protac: bool = False) -> dict[str, Any]
         "covalent_cys721": spec["covalent_cys721"],
         "mw": mw,
         "clogp": clogp,
+        "max_basic_pka_est": spec["max_basic_pka_est"],
+        "pka_source": "Literature/heuristic basic-amine estimate (manual, not RDKit-computed)",
         "clogd74_est": clogd,
         "tpsa": tpsa,
         "hbd": hbd,

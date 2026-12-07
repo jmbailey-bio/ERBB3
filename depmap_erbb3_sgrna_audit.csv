@@ -1,14 +1,14 @@
-gene,library,spacer_slot,sgrna,genome_alignment,chrom,cut_pos_grch38,strand,transcript,exon,exon_num,aa_span,domain,upstream_of_tm_and_pseudokinase,ablates_ecd_nrg1_binding,ablates_pseudokinase_and_yxxm_tail,used_by_chronos,inferred_guide_efficacy
-ERBB3,Avana,1,GTGTGTCCTGGGACTCTGAA,chr12_56083766_+,chr12,56083766,+,NM_001982.4,Exon 2,2,28-78,ECD Domain I (L1 NRG1-Binding; V104M in Ex3),True,True,True,True,0.9719
-ERBB3,Avana,1,CACTGTACAAGCTCTACGAG,chr12_56083827_+,chr12,56083827,+,NM_001982.4,Exon 2,2,28-78,ECD Domain I (L1 NRG1-Binding; V104M in Ex3),True,True,True,True,0.9916
-ERBB3,Avana,1,GCTCTACGAGAGGTGTGAGG,chr12_56083837_+,chr12,56083837,+,NM_001982.4,Exon 2,2,28-78,ECD Domain I (L1 NRG1-Binding; V104M in Ex3),True,True,True,True,0.9911
-ERBB3,Avana,1,AGAATTCATTCATGGCCACG,chr12_56085026_-,chr12,56085026,-,NM_001982.4,Exon 3,3,79-141,ECD Domain I (L1 NRG1-Binding; V104M in Ex3),True,True,True,True,0.4545
-ERBB3,Humagne,2,ACTGTCATTGAAGTGCCGGCAGG,chr12_56088026_-,chr12,56088026,-,NM_001982.4,Exon 7,7,245-292,"ECD Domain II (CR1 Dimerization Arm; A232V Ex6, G284R Ex7, D297Y Ex8)",True,True,True,True,
-ERBB3,Humagne,2,CGGACAGTACGGGAGATCACAGG,chr12_56092816_+,chr12,56092816,+,NM_001982.4,Exon 10,10,370-395,ECD Domain III (L2 NRG1-Binding / Zenocutuzumab Epitope; R475W Ex12),True,True,True,True,
-ERBB3,Humagne,1,GACAGGACAAGCACTGACCAGGG,chr12_56093826_-,chr12,56093826,-,NM_001982.4,Exon 13,13,494-538,ECD Domain IV (CR2 Tether / Juxtamembrane Stalk),True,False,True,True,0.9763
-ERBB3,Humagne,1,TCTACTGGCGTGGGCGCCGGATT,chr12_56095759_+,chr12,56095759,+,NM_001982.4,Exon 17,17,638-685,Transmembrane Helix (aa 642-664) / Juxtamembrane A,True,False,True,True,0.9918
-ERBB3,KY,1,AGCATCGCCGGTCACACTC,chr12_56083778_-,chr12,56083778,-,NM_001982.4,Exon 2,2,28-78,ECD Domain I (L1 NRG1-Binding; V104M in Ex3),True,True,True,True,0.9922
-ERBB3,KY,1,ACTGTACAAGCTCTACGAG,chr12_56083827_+,chr12,56083827,+,NM_001982.4,Exon 2,2,28-78,ECD Domain I (L1 NRG1-Binding; V104M in Ex3),True,True,True,True,0.9771
-ERBB3,KY,1,ACCTTGAGATTGTGCTCAC,chr12_56083868_+,chr12,56083868,+,NM_001982.4,Exon 2,2,28-78,ECD Domain I (L1 NRG1-Binding; V104M in Ex3),True,True,True,True,0.997
-ERBB3,KY,1,AGTGGATTCGAGAAGTGAC,chr12_56085008_+,chr12,56085008,+,NM_001982.4,Exon 3,3,79-141,ECD Domain I (L1 NRG1-Binding; V104M in Ex3),True,True,True,True,0.9812
-ERBB3,KY,1,CCATTGCCCAACCTCCGCG,chr12_56085067_+,chr12,56085067,+,NM_001982.4,Exon 3,3,79-141,ECD Domain I (L1 NRG1-Binding; V104M in Ex3),True,True,True,True,0.9008
+gene,library,spacer_slot,sgrna,genome_alignment,chrom,cut_pos_grch38,strand,transcript,exon,exon_num,cut_codon_precursor,aa_span,domain,upstream_of_tm_helix,upstream_of_pseudokinase,ablates_ecd_nrg1_binding,ablates_pseudokinase_and_yxxm_tail,used_by_chronos,inferred_guide_efficacy
+ERBB3,Avana,1,GTGTGTCCTGGGACTCTGAA,chr12_56083766_+,chr12,56083766,+,NM_001982.4,Exon 2,2,33,28-78,ECD Domain I (L1 NRG1-Binding; V104M in Ex3),True,True,True,True,True,0.9719
+ERBB3,Avana,1,CACTGTACAAGCTCTACGAG,chr12_56083827_+,chr12,56083827,+,NM_001982.4,Exon 2,2,53,28-78,ECD Domain I (L1 NRG1-Binding; V104M in Ex3),True,True,True,True,True,0.9916
+ERBB3,Avana,1,GCTCTACGAGAGGTGTGAGG,chr12_56083837_+,chr12,56083837,+,NM_001982.4,Exon 2,2,57,28-78,ECD Domain I (L1 NRG1-Binding; V104M in Ex3),True,True,True,True,True,0.9911
+ERBB3,Avana,1,AGAATTCATTCATGGCCACG,chr12_56085026_-,chr12,56085026,-,NM_001982.4,Exon 3,3,89,79-141,ECD Domain I (L1 NRG1-Binding; V104M in Ex3),True,True,True,True,True,0.4545
+ERBB3,Humagne,2,ACTGTCATTGAAGTGCCGGCAGG,chr12_56088026_-,chr12,56088026,-,NM_001982.4,Exon 7,7,246,245-292,"ECD Domain II (CR1 Dimerization Arm; A232V Ex6, G284R Ex7, D297Y Ex8)",True,True,True,True,True,
+ERBB3,Humagne,2,CGGACAGTACGGGAGATCACAGG,chr12_56092816_+,chr12,56092816,+,NM_001982.4,Exon 10,10,393,370-395,ECD Domain III (L2 NRG1-Binding / Zenocutuzumab Epitope; R475W Ex12),True,True,True,True,True,
+ERBB3,Humagne,1,GACAGGACAAGCACTGACCAGGG,chr12_56093826_-,chr12,56093826,-,NM_001982.4,Exon 13,13,515,494-538,ECD Domain IV (CR2 Tether / Juxtamembrane Stalk),True,True,False,True,True,0.9763
+ERBB3,Humagne,1,TCTACTGGCGTGGGCGCCGGATT,chr12_56095759_+,chr12,56095759,+,NM_001982.4,Exon 17,17,670,638-685,"Juxtamembrane A (Exon 17, codon 670; downstream of TM aa 642-664, upstream of PKD)",False,True,False,True,True,0.9918
+ERBB3,KY,1,AGCATCGCCGGTCACACTC,chr12_56083778_-,chr12,56083778,-,NM_001982.4,Exon 2,2,37,28-78,ECD Domain I (L1 NRG1-Binding; V104M in Ex3),True,True,True,True,True,0.9922
+ERBB3,KY,1,ACTGTACAAGCTCTACGAG,chr12_56083827_+,chr12,56083827,+,NM_001982.4,Exon 2,2,53,28-78,ECD Domain I (L1 NRG1-Binding; V104M in Ex3),True,True,True,True,True,0.9771
+ERBB3,KY,1,ACCTTGAGATTGTGCTCAC,chr12_56083868_+,chr12,56083868,+,NM_001982.4,Exon 2,2,67,28-78,ECD Domain I (L1 NRG1-Binding; V104M in Ex3),True,True,True,True,True,0.997
+ERBB3,KY,1,AGTGGATTCGAGAAGTGAC,chr12_56085008_+,chr12,56085008,+,NM_001982.4,Exon 3,3,83,79-141,ECD Domain I (L1 NRG1-Binding; V104M in Ex3),True,True,True,True,True,0.9812
+ERBB3,KY,1,CCATTGCCCAACCTCCGCG,chr12_56085067_+,chr12,56085067,+,NM_001982.4,Exon 3,3,103,79-141,ECD Domain I (L1 NRG1-Binding; V104M in Ex3),True,True,True,True,True,0.9008

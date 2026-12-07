@@ -47,6 +47,9 @@ BASE_DIR = Path(__file__).resolve().parent
 CACHE_DIR = BASE_DIR / ".cache" / "depmap"
 CACHE_DIR.mkdir(parents=True, exist_ok=True)
 OT_CACHE = BASE_DIR / ".cache" / "opentargets_erbb3_full.json"
+EXPECTED_OT_26_12_SHA256 = "f38ddd90f7477c0817b947960daa4fc01a561ec10c9c86f7becea87f821801a9"
+EXPECTED_OT_26_12_SCREENS = 1464
+EXPECTED_OT_26_12_MODELS = 1361
 
 try:
     import certifi
@@ -118,12 +121,19 @@ def ensure_file(filename: str, url: str) -> Path:
     return dest
 
 
-def ensure_opentargets_snapshot() -> Path:
-    """Verify cached Open Targets 26.12 ERBB3 profile or fetch via GraphQL API."""
+def ensure_opentargets_snapshot() -> tuple[Path, str, bool]:
+    """Verify pinned Open Targets 26.12 ERBB3 snapshot checksum, or fetch live via GraphQL with release metadata."""
     if OT_CACHE.exists() and OT_CACHE.stat().st_size > 1000:
-        return OT_CACHE
+        digest = hashlib.sha256(OT_CACHE.read_bytes()).hexdigest()
+        if digest == EXPECTED_OT_26_12_SHA256:
+            return OT_CACHE, "26.12 (pinned snapshot)", True
+        raw_cached = json.loads(OT_CACHE.read_text(encoding="utf-8"))
+        ver = str(raw_cached.get("data_version") or "cached-unpinned")
+        return OT_CACHE, ver, False
+
     query = """
     query Erbb3DepMap($id: String!) {
+      meta { dataVersion { year month } }
       target(ensemblId: $id) {
         id
         approvedSymbol
@@ -150,13 +160,20 @@ def ensure_opentargets_snapshot() -> Path:
         raise FileNotFoundError(
             f"Missing Open Targets snapshot at {OT_CACHE} and live GraphQL fetch failed ({exc})."
         ) from exc
+    dv = raw.get("data", {}).get("meta", {}).get("dataVersion") or {}
+    ver_str = f"{dv.get('year', '?')}.{int(dv['month']):02d}" if dv.get("month") else "live-unknown"
     blocks = raw.get("data", {}).get("target", {}).get("depMapEssentiality") or []
+    if isinstance(blocks, dict):
+        blocks = blocks.get("rows") or []
     if not blocks:
         raise RuntimeError("Open Targets GraphQL returned empty depMapEssentiality payload.")
-    wrapped = {"data": {"target": {"id": "ENSG00000065361", "approvedSymbol": "ERBB3", "depMapEssentiality": {"rows": blocks}}}}
+    wrapped = {
+        "data_version": ver_str,
+        "data": {"target": {"id": "ENSG00000065361", "approvedSymbol": "ERBB3", "depMapEssentiality": {"rows": blocks}}},
+    }
     OT_CACHE.parent.mkdir(parents=True, exist_ok=True)
     OT_CACHE.write_text(json.dumps(wrapped, indent=2) + "\n", encoding="utf-8")
-    return OT_CACHE
+    return OT_CACHE, f"{ver_str} (live fallback; differs from pinned 26.12)", False
 
 
 def load_erbb3_exons(ucsc_path: Path) -> tuple[str, list[dict[str, Any]]]:
@@ -178,15 +195,20 @@ def load_erbb3_exons(ucsc_path: Path) -> tuple[str, list[dict[str, Any]]]:
         cs = max(s, cds_s)
         ce = min(e, cds_e)
         if ce >= cs:
+            cds_before = cds_cum
             aa_start = cds_cum // 3 + 1
             cds_cum += (ce - cs + 1)
             aa_end = min(1342, (cds_cum - 1) // 3 + 1)
         else:
+            cds_before = None
             aa_start, aa_end = None, None
         exons.append({
             "exon": idx,
             "start": s,
             "end": e,
+            "cds_s": cs if ce >= cs else None,
+            "cds_e": ce if ce >= cs else None,
+            "cds_before": cds_before,
             "aa_start": aa_start,
             "aa_end": aa_end,
             "domain": erbb3_domain_for_exon(idx),
@@ -253,6 +275,12 @@ def main() -> None:
                 chrom, pos, strand = parsed
                 ex = map_pos_to_exon(pos, exons)
                 ex_num = int(ex["exon"])
+                cut_codon = None
+                if ex.get("cds_s") is not None and ex["cds_s"] <= pos <= ex["cds_e"]:
+                    cut_codon = int((ex["cds_before"] + (pos - ex["cds_s"])) // 3 + 1)
+                dom_label = ex["domain"]
+                if ex_num == 17 and cut_codon is not None and cut_codon > 664:
+                    dom_label = f"Juxtamembrane A (Exon 17, codon {cut_codon}; downstream of TM aa 642-664, upstream of PKD)"
                 sgrna_rows.append({
                     "gene": "ERBB3",
                     "library": lib_name,
@@ -265,11 +293,13 @@ def main() -> None:
                     "transcript": tx_name,
                     "exon": f"Exon {ex_num}" if ex_num > 0 else "Intronic",
                     "exon_num": ex_num,
+                    "cut_codon_precursor": cut_codon,
                     "aa_span": f"{ex['aa_start']}-{ex['aa_end']}" if ex["aa_start"] else "NA",
-                    "domain": ex["domain"],
-                    "upstream_of_tm_and_pseudokinase": bool(0 < ex_num <= 17),
+                    "domain": dom_label,
+                    "upstream_of_tm_helix": bool(cut_codon is not None and cut_codon < 642),
+                    "upstream_of_pseudokinase": bool(cut_codon is not None and cut_codon < 707),
                     "ablates_ecd_nrg1_binding": bool(0 < ex_num <= 10),
-                    "ablates_pseudokinase_and_yxxm_tail": bool(0 < ex_num <= 17),
+                    "ablates_pseudokinase_and_yxxm_tail": bool(cut_codon is not None and cut_codon < 707),
                     "used_by_chronos": bool(r.get("UsedByChronos", True)),
                     "inferred_guide_efficacy": clean_zero(eff_map.get(str(seq)), 4),
                 })
@@ -365,8 +395,8 @@ def main() -> None:
                 items.append(f"{g} {pc}")
         mut_by_model[str(mid)] = "; ".join(sorted(set(items))[:6])
 
-    # Load Open Targets 26.12 snapshot (SHA-256 verified)
-    ot_path = ensure_opentargets_snapshot()
+    # Load Open Targets 26.12 snapshot (SHA-256 & count verified)
+    ot_path, ot_release_label, ot_sha_match = ensure_opentargets_snapshot()
     ot_bytes = ot_path.read_bytes()
     ot_sha256 = hashlib.sha256(ot_bytes).hexdigest()
     ot_data = json.loads(ot_bytes.decode("utf-8"))
@@ -392,6 +422,10 @@ def main() -> None:
                     "ot_expr": sc.get("expression"),
                 }
     assert len(ot_models) > 0, "Open Targets snapshot yielded 0 ERBB3 DepMap models!"
+    if ot_sha_match:
+        assert ot_total_screens == EXPECTED_OT_26_12_SCREENS and len(ot_models) == EXPECTED_OT_26_12_MODELS, (
+            f"Pinned OT 26.12 count mismatch: screens={ot_total_screens}, models={len(ot_models)}"
+        )
 
     # Load PRISM 24Q2
     prism_mat = pd.read_csv(CACHE_DIR / "Repurposing_Public_24Q2_Extended_Primary_Data_Matrix.csv", index_col=0)
@@ -526,6 +560,7 @@ def main() -> None:
             "min_erbb3_chronos": clean_zero(np.min(vals), 4),
             "median_erbb2_chronos": clean_zero(np.nanmedian(sub["ERBB2"].values), 4),
             "median_erbb3_expr": clean_zero(np.nanmedian(sub["expr_ERBB3"].values), 4),
+            "effect_direction": "enriched_dep" if float(np.median(vals)) < float(np.median(bg)) else "depleted_dep",
             "mwu_p_vs_comparator": pval,
         })
 
@@ -552,6 +587,7 @@ def main() -> None:
             "min_erbb3_chronos": clean_zero(np.min(vals), 4),
             "median_erbb2_chronos": clean_zero(np.nanmedian(sub["ERBB2"].values), 4),
             "median_erbb3_expr": clean_zero(np.nanmedian(sub["expr_ERBB3"].values), 4),
+            "effect_direction": "enriched_dep" if float(np.median(vals)) < float(np.median(bg)) else "depleted_dep",
             "mwu_p_vs_comparator": pval,
         })
 
@@ -572,6 +608,7 @@ def main() -> None:
             "min_erbb3_chronos": clean_zero(np.min(vals), 4),
             "median_erbb2_chronos": clean_zero(np.nanmedian(sub["ERBB2"].values), 4),
             "median_erbb3_expr": clean_zero(np.nanmedian(sub["expr_ERBB3"].values), 4),
+            "effect_direction": "reference" if dc == "Other_WT" else ("enriched_dep" if float(np.median(vals)) < float(np.median(wt_vals)) else "depleted_dep"),
             "mwu_p_vs_comparator": pval,
         })
 
@@ -734,6 +771,8 @@ def main() -> None:
 
     # Save audit metadata JSON in .cache
     meta = {
+        "opentargets_release": ot_release_label,
+        "opentargets_checksum_verified": ot_sha_match,
         "opentargets_sha256": ot_sha256,
         "opentargets_tissues": len(ot_rows),
         "opentargets_total_tissue_screens": ot_total_screens,
@@ -746,7 +785,8 @@ def main() -> None:
         "depmap_24q4_essential_all": int((master["ERBB3"] < -0.5).sum()),
         "depmap_24q4_essential_unique_donors": int((dedup["ERBB3"] < -0.5).sum()),
         "sgrna_total_spacers": int(len(sgrna_df)),
-        "sgrna_upstream_tm_pseudokinase": int(sgrna_df["upstream_of_tm_and_pseudokinase"].sum()),
+        "sgrna_upstream_tm_helix": int(sgrna_df["upstream_of_tm_helix"].sum()),
+        "sgrna_upstream_pseudokinase": int(sgrna_df["upstream_of_pseudokinase"].sum()),
         "genomewide_top15_codependencies": top15_gw,
     }
     (CACHE_DIR / "depmap_erbb3_meta.json").write_text(json.dumps(meta, indent=2) + "\n", encoding="utf-8")
