@@ -2,7 +2,7 @@
 
 Passed internal AI review (2026-12-07).
 
-[![Verified Reproducible](https://github.com/jmbailey-bio/ERBB3/actions/workflows/verify.yml/badge.svg)](https://github.com/jmbailey-bio/ERBB3/actions/workflows/verify.yml)
+[![Source and artifact checks](https://github.com/jmbailey-bio/ERBB3/actions/workflows/verify.yml/badge.svg)](https://github.com/jmbailey-bio/ERBB3/actions/workflows/verify.yml)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24948924.svg)](https://doi.org/10.5281/zenodo.24948924)
 
 **Author:** Jacob M. Bailey ([ORCID: 0009-0000-6433-5772](https://orcid.org/0009-0000-6433-5772))  
@@ -14,7 +14,7 @@ Passed internal AI review (2026-12-07).
 
 ## Overview
 
-This offline-reproducible repository integrates five primary-data translational pharmacology audits of human pseudokinase ERBB3 (HER3):
+This repository integrates five primary-data translational pharmacology audits of human pseudokinase ERBB3 (HER3):
 
 1. **Functional Genomics & Chemical Viability (`depmap_erbb3_analysis.py`):**
    * Single-nucleotide GRCh38 `NM_001982.4` exon and precursor-codon mapping of all 13/13 Broad DepMap Avana, KY, and Humagne *ERBB3* sgRNA spacers (`12/13` upstream of the transmembrane helix aa 642–664; `13/13` upstream of the pseudokinase domain aa 707–979, with Humagne Exon 17 at juxtamembrane codon 670).
